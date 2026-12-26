@@ -54,6 +54,8 @@ that match Cept, so the parts work without the look too.
 | Menu                                | `.ds-menu*`, `.ds-badge`, `bindMenu(trigger, menu)`                      | `packages/ui/src/components/app-menu/` (`app-menu-styles.css`)                                                                  |
 | Theme                               | `applyTheme()`                                                           | `settings/useTheme.ts`                                                                                                          |
 | Call controls, status text          | `.ds-btn--call`, `--hangup`, `--control`, `--talk`, `.ds-status`         | new, for the voice call page; `aria-pressed="true"` inverts `--control` (Unmute) and `--talk` (held)                            |
+| Choice list                         | `createChoiceList({ label, items, value, on… })`                         | new, for the call page's voices: radios, a hear button per row, missing → install question, progress with Stop, Try again       |
+| Text field, native select           | `.ds-input`, `.ds-select`, `.ds-select-row`                              | new; on a phone a voice is chosen with the native select and a separate "Hear this voice" button                                |
 | Framed box                          | `.ds-panel`                                                              | new, for the frame around the call page's chat                                                                                  |
 
 The values match Cept's computed styles (light and dark, including hover). The parts need
@@ -93,6 +95,15 @@ Deliberate differences from Cept:
 - **Toasts**: one `role=status` live region, created up front by `initToasts()`, moved into an
   open modal `<dialog>` so it stays on top and usable; errors are
   `role=alert`; each has a labelled dismiss button; auto-dismiss pauses on hover and focus.
+- **Choice list**: native radios in a `<fieldset>` with a `<legend>`, so it is one Tab stop
+  with arrow keys, and disabled rows ("not on this Mac") are skipped and say why
+  (`aria-describedby`). Choosing a missing voice doesn't choose it: the current choice stays,
+  and the row shows a question with size, source and licence, "Install" and "Not now". A
+  screen reader hears the question through a status region. Only the focused row's hear
+  button is in the Tab order. It has `aria-pressed` and a label ("Hear Imogen" / "Stop
+  Imogen"), and its icons are inline SVG, not emoji. From 8 rows a search field filters
+  them; the current choice always stays visible. Rows are at least 44px high, and long names
+  wrap.
 - Focus ring on every control (`:focus-visible`), `forced-colors` support for the switch.
 
 ## Use from a plain HTML + TypeScript page

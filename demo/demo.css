@@ -106,3 +106,9 @@ body {
   height: 280px;
   border: 1px solid var(--ds-color-border);
 }
+.demo-h3 {
+  margin: var(--ds-space-3) 0 var(--ds-space-2);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  color: var(--ds-color-text-muted);
+}
