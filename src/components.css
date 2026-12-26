@@ -520,7 +520,7 @@
   gap: var(--ds-space-1);
   font-size: var(--ds-text-xs);
   color: var(--ds-color-success);
-  animation: ds-saved-fade 1.5s var(--ds-ease-out) forwards;
+  animation: ds-saved-fade 1.5s var(--ds-ease-out) forwards; /* a time to read, not motion */
 }
 /* Re-show it by removing and re-adding the element (or the class), as Cept re-mounts it. */
 @keyframes ds-saved-fade {

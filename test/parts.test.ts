@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bindMenu, bindSwitch, bindTabs, createSwitch, showToast } from '../src/js/index';
+import {
+  bindMenu,
+  bindSwitch,
+  bindTabs,
+  createSwitch,
+  showToast,
+  motionScale,
+} from '../src/js/index';
 
 const key = (el: Element, k: string) =>
   el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
@@ -194,6 +201,29 @@ describe('toast', () => {
 
 describe('tokens.css', () => {
   const css = readFileSync('src/tokens.css', 'utf8');
+  it('motionScale() keeps 0 as 0 and falls back to 1 only for a non-number', () => {
+    document.documentElement.style.setProperty('--ds-motion-scale', '0');
+    expect(motionScale()).toBe(0);
+    document.documentElement.style.setProperty('--ds-motion-scale', '0.4');
+    expect(motionScale()).toBe(0.4);
+    document.documentElement.style.removeProperty('--ds-motion-scale');
+    expect(motionScale()).toBe(1);
+  });
+
+  it('scales every duration by one speed setting with five steps; reduce motion wins', () => {
+    for (const m of css.matchAll(/(--ds-duration-[\w-]+):\s*([^;]+);/g)) {
+      expect(m[2], m[1]).toMatch(/var\(--ds-motion-scale\)/);
+    }
+    const steps = { slowest: '2', slower: '1.5', normal: '1', faster: '0.67', fastest: '0.4' };
+    for (const [step, f] of Object.entries(steps)) {
+      expect(css).toMatch(
+        new RegExp(`\\[data-ds-motion='${step}'\\] \\{\\s*--ds-motion-scale: ${f};`),
+      );
+    }
+    const reduce = css.slice(css.indexOf('prefers-reduced-motion: reduce'));
+    expect(reduce).toMatch(/--ds-motion-scale: 0;/);
+    expect(css.indexOf('prefers-reduced-motion: reduce')).toBeGreaterThan(css.indexOf("'fastest'"));
+  });
   it('covers colour, spacing, type, radius, shadow and motion', () => {
     for (const prefix of ['color', 'space', 'text', 'font', 'radius', 'shadow', 'duration']) {
       expect(css).toMatch(new RegExp(`--ds-${prefix}-`));

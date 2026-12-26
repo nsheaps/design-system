@@ -125,11 +125,14 @@
   --ds-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2); /* dialog */
   --ds-shadow-inverse: 0 4px 12px rgba(0, 0, 0, 0.3); /* update toast */
 
-  /* ---------- Motion ---------- */
-  --ds-duration-fast: 0.12s; /* tab hover */
-  --ds-duration-base: 0.15s; /* button hover */
-  --ds-duration-slow: 0.2s; /* switch, toast in */
-  --ds-duration-slower: 0.3s; /* update toast in/out */
+  /* ---------- Motion ----------
+   * Every time is multiplied by --ds-motion-scale: one setting for all animation speed.
+   * Steps, on <html> (or any container): data-ds-motion="slowest|slower|normal|faster|fastest".
+   * The device's "reduce motion" wins: the scale is then 0 whatever the step.
+   * JS animations read it with motionScale() from js/motion.ts (0 stays 0).
+   * Indicators that carry a meaning (a spinner, a joining/reconnecting ring) don't scale to 0:
+   * they keep their own period and must stay recognisable standing still (shape + words). */
+  --ds-motion-scale: 1;
   --ds-ease-out: ease-out;
   --ds-ease: ease;
 
@@ -138,14 +141,92 @@
   --ds-z-dialog: 200;
   --ds-z-toast: 10000;
   --ds-z-update-toast: 9999;
+
+  /* ---------- Call page (new, not from Cept) ----------
+   * Defaults keep the look above; src/looks/call.css sets the old call page's values. */
+  --ds-color-call: #15803d; /* main action: Call, Hold to talk (white text 5:1) */
+  --ds-color-call-hover: #166534;
+  --ds-color-on-call: #ffffff;
+  --ds-color-hangup: #dc2626;
+  --ds-color-hangup-hover: #b91c1c;
+  --ds-color-on-hangup: #ffffff;
+  /* State words under a participant (15px text: 4.5:1 on page and box) */
+  --ds-color-state-talking: light-dark(#15803d, #4ade80);
+  --ds-color-state-working: light-dark(#1d4ed8, #60a5fa);
+  --ds-color-state-waiting: light-dark(#a15c00, #fbbf24); /* compacting, joining, waiting */
+  /* Rings around a participant (3:1 is enough for a ring, not for text) */
+  --ds-color-ring-talking: light-dark(#15803d, #4ade80);
+  --ds-color-ring-waiting: light-dark(#d97706, #fbbf24);
+  --ds-color-ring-track: light-dark(#e5e7eb, #404040); /* second colour of a turning ring */
+  /* Sliding switch */
+  --ds-switch-width: 36px;
+  --ds-switch-height: 20px;
+  --ds-switch-thumb: 16px;
+  /* Tabs */
+  --ds-tab-min-height: 0;
+  --ds-color-tab-selected-border: transparent;
+  /* Focus ring */
+  --ds-focus-width: 2px;
+  --ds-focus-offset: 2px;
+  /* Large call controls: Call, Hang up, Mute, Play sound */
+  --ds-control-height: 44px;
+  --ds-control-radius: var(--ds-radius-full);
+  --ds-control-padding-x: var(--ds-space-4);
+  --ds-control-weight: var(--ds-weight-medium);
+  --ds-talk-height: 64px; /* Hold to talk */
+  --ds-icon-btn-size: 28px; /* close, menu trigger */
+  --ds-opacity-disabled: 0.45;
+  --ds-radius-panel: var(--ds-radius-xl); /* framed box, e.g. the chat */
 }
 
+/*
+ * Tokens made from other tokens. They are declared again on every look, because a
+ * var() inside a custom property is resolved where it is declared: declared only on
+ * :root, they would keep the default values inside [data-ds-look].
+ */
+:root,
+[data-ds-look],
+[data-ds-motion] {
+  --ds-duration-fast: calc(0.12s * var(--ds-motion-scale)); /* tab hover */
+  --ds-duration-base: calc(0.15s * var(--ds-motion-scale)); /* button hover */
+  --ds-duration-slow: calc(0.2s * var(--ds-motion-scale)); /* switch, toast in */
+  --ds-duration-slower: calc(0.3s * var(--ds-motion-scale)); /* update toast in/out */
+  --ds-duration-scroll: calc(1s * var(--ds-motion-scale)); /* scroll to the end after sending */
+  --ds-color-switch-on: var(--ds-color-accent);
+  --ds-color-inverted-bg: var(--ds-color-text); /* Unmute, Hold to talk while held */
+  --ds-color-inverted-text: var(--ds-color-bg-page);
+  --ds-color-state-idle: var(--ds-color-text-muted); /* idle, muted */
+  --ds-control-font-size: var(--ds-text-base);
+  --ds-talk-font-size: var(--ds-text-lg);
+  --ds-icon-btn-radius: var(--ds-radius-sm);
+  --ds-radius-dialog: var(--ds-radius-xl); /* corners of a window */
+  --ds-tab-radius: var(--ds-radius-sm);
+  --ds-tab-weight: var(--ds-weight-normal);
+  --ds-tab-selected-weight: var(--ds-weight-medium);
+  --ds-color-tab-hover-text: var(--ds-color-text-secondary);
+  --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
+  --ds-color-tab-selected-bg: var(--ds-color-bg-active);
+}
+
+[data-ds-motion='slowest'] {
+  --ds-motion-scale: 2;
+}
+[data-ds-motion='slower'] {
+  --ds-motion-scale: 1.5;
+}
+[data-ds-motion='normal'] {
+  --ds-motion-scale: 1;
+}
+[data-ds-motion='faster'] {
+  --ds-motion-scale: 0.67;
+}
+[data-ds-motion='fastest'] {
+  --ds-motion-scale: 0.4;
+}
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --ds-duration-fast: 0s;
-    --ds-duration-base: 0s;
-    --ds-duration-slow: 0s;
-    --ds-duration-slower: 0s;
+  :root,
+  [data-ds-motion] {
+    --ds-motion-scale: 0;
   }
 }
 
