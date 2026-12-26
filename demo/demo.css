@@ -106,3 +106,49 @@ body {
   height: 280px;
   border: 1px solid var(--ds-color-border);
 }
+.demo-chat {
+  padding: var(--ds-space-3);
+  margin-bottom: var(--ds-space-3);
+}
+/* Proposal A: typed looks like said; only the meta line differs */
+.demo-proposal-a .ds-msg--user[data-kind='typed'] .ds-msg-bubble {
+  background: var(--ds-color-msg-said-bg);
+  border-color: transparent;
+}
+/* Proposal C: said is a transcript line with a bar, typed is the filled bubble */
+.demo-proposal-c .ds-msg--user[data-kind='said'] .ds-msg-bubble {
+  background: none;
+  border: 0;
+  border-inline-end: 3px solid var(--ds-color-accent);
+  border-radius: 0;
+}
+.demo-proposal-c .ds-msg--user[data-kind='typed'] .ds-msg-bubble {
+  background: var(--ds-color-msg-said-bg);
+  border-color: transparent;
+}
+.demo-h3 {
+  margin: var(--ds-space-3) 0 var(--ds-space-2);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  color: var(--ds-color-text-muted);
+}
+/* The time ideas at about a phone's width */
+.demo-narrow {
+  max-width: 360px;
+}
+.demo-gutter {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ds-space-1);
+}
+.ds-msg--user .demo-gutter {
+  flex-direction: row-reverse;
+}
+.demo-gutter-time {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--ds-text-xs);
+  color: var(--ds-color-text-muted);
+}

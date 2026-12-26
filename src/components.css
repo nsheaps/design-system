@@ -616,6 +616,276 @@
   }
 }
 
+/* ---------- Chat messages (new, not from Cept). Behaviour: js/message.ts ----------
+ * Design, proposals and reasons: docs/design/chat-message.md.
+ * The user's own messages: data-kind="said" (filled, microphone) or "typed" (outlined,
+ * keyboard). Words "said" / "typed" stand in the meta line, so colour is never alone. */
+.ds-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+.ds-msg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  max-width: min(36rem, 88%);
+}
+.ds-msg--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.ds-msg--agent {
+  align-self: flex-start;
+}
+.ds-msg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--ds-space-2);
+  font-size: var(--ds-text-xs);
+  color: var(--ds-color-text-muted);
+}
+.ds-msg-who {
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-color-text);
+}
+.ds-msg-how,
+.ds-msg-said,
+.ds-msg-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+}
+.ds-msg svg {
+  flex-shrink: 0;
+}
+.ds-msg-time {
+  color: inherit;
+  text-decoration: none;
+}
+.ds-msg-time:hover {
+  text-decoration: underline;
+}
+.ds-msg-time:focus-visible,
+.ds-msg-words-btn:focus-visible,
+.ds-msg-unsaid:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+.ds-msg-body {
+  position: relative;
+  max-width: 100%;
+}
+.ds-msg-bubble {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  font-size: var(--ds-text-base);
+  line-height: var(--ds-leading-base);
+  color: var(--ds-color-text);
+  overflow-wrap: anywhere;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-msg);
+  display: flow-root; /* holds the floated time when it drops to its own line */
+}
+.ds-msg-bubble > p {
+  margin: 0;
+}
+.ds-msg-bubble > p + p {
+  margin-top: var(--ds-space-2);
+}
+/* Spoken: filled, the corner by the speaker a little sharper */
+.ds-msg--user[data-kind='said'] .ds-msg-bubble {
+  background: var(--ds-color-msg-said-bg);
+  border-end-end-radius: var(--ds-radius-sm);
+}
+/* Typed: outlined like a written note */
+.ds-msg--user[data-kind='typed'] .ds-msg-bubble {
+  background: var(--ds-color-msg-typed-bg);
+  border-color: var(--ds-color-msg-typed-border);
+  border-end-end-radius: var(--ds-radius-sm);
+}
+/* Still coming in: grey and italic, as the user likes it */
+.ds-msg[data-state='interim'] .ds-msg-bubble {
+  font-style: italic;
+  color: var(--ds-color-msg-interim);
+}
+/* Not sent yet: dashed edge, and "not sent yet" in the meta line */
+.ds-msg[data-state='pending'] .ds-msg-bubble {
+  border-style: dashed;
+  border-color: var(--ds-color-msg-typed-border);
+}
+.ds-msg-note {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-color-text-muted);
+}
+/* A session's reply: a box with a line */
+.ds-msg--agent .ds-msg-bubble {
+  background: var(--ds-color-msg-agent-bg);
+  border-color: var(--ds-color-msg-agent-border);
+  border-end-start-radius: var(--ds-radius-sm);
+}
+/* Not said at all, shown on request: dashed and grey */
+.ds-msg[data-said='not'] .ds-msg-bubble {
+  color: var(--ds-color-text-muted);
+  border-style: dashed;
+}
+
+/* "Words said": at the reply's top right, shown with the mouse or the focus;
+ * always shown where there is no mouse (phones, tablets: the input decides, not the width). */
+.ds-msg-words-btn {
+  position: absolute;
+  top: calc(-1 * var(--ds-space-3));
+  inset-inline-end: var(--ds-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  color: var(--ds-color-text-muted);
+  background: var(--ds-color-bg);
+  border: 1px solid var(--ds-color-text-muted); /* 3:1 or more for the edge */
+  border-radius: var(--ds-radius-md);
+  cursor: pointer;
+  opacity: 0;
+}
+.ds-msg:hover .ds-msg-words-btn,
+.ds-msg:focus-within .ds-msg-words-btn,
+.ds-msg-words-btn:focus-visible,
+.ds-msg-words-btn[aria-expanded='true'] {
+  opacity: 1;
+}
+.ds-msg-words-btn[aria-expanded='true'] {
+  color: var(--ds-color-text);
+}
+/* No mouse: always shown at the same top right, tapped; the hit area is 44px */
+@media (hover: none), (any-hover: none) {
+  .ds-msg-words-btn {
+    opacity: 1;
+  }
+  .ds-msg-words-btn::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
+/* Mode "always": the words said are open under every reply that has them, no button.
+ * Set data-ds-words="always" on the .ds-chat (a setting of the page). */
+.ds-chat[data-ds-words='always'] .ds-msg-words-btn {
+  display: none;
+}
+.ds-chat[data-ds-words='always'] .ds-msg-words[hidden] {
+  display: block;
+}
+.ds-msg-words {
+  margin-top: var(--ds-space-1);
+  padding: var(--ds-space-1) var(--ds-space-3);
+  font-size: var(--ds-text-sm);
+  color: var(--ds-color-text);
+  border-inline-start: 3px solid var(--ds-color-border-strong);
+}
+.ds-msg-words[hidden] {
+  display: none;
+}
+.ds-msg-words-label {
+  display: block;
+  font-size: var(--ds-text-xs);
+  color: var(--ds-color-text-muted);
+}
+.ds-msg-words p {
+  margin: 0;
+}
+/* Where the user began to talk: a stop sign (with words for screen readers), rest struck */
+.ds-msg-cut {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--ds-color-danger);
+}
+.ds-msg-words s {
+  color: var(--ds-color-text-muted);
+}
+
+/* The thin line in place of replies not said; a press shows them */
+.ds-msg-unsaid {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-height: 44px;
+  padding: 0 var(--ds-space-2);
+  font: inherit;
+  font-size: var(--ds-text-sm);
+  color: var(--ds-color-text-muted);
+  background: none;
+  border: none;
+  border-radius: var(--ds-radius-sm);
+  cursor: pointer;
+}
+.ds-msg-unsaid svg {
+  transition: transform var(--ds-duration-base);
+}
+.ds-msg-unsaid[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.ds-msg-unsaid-group[hidden] {
+  display: none;
+}
+
+/* Time inside the box (recommended, docs/design/chat-message.md): at the end of the last
+ * line when there is room, else on a line of its own. Carries the said/typed icon, so a
+ * message keeps its kind even without the meta line. It is the link to the message;
+ * put the time with seconds in its title. */
+.ds-msg-stamp {
+  float: inline-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-block: 0.3em -0.25em;
+  margin-inline-start: var(--ds-space-3);
+  font-size: var(--ds-text-xs);
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--ds-color-msg-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ds-msg-stamp:hover {
+  text-decoration: underline;
+}
+.ds-msg-stamp:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+/* The same person again: no visible name line (screen readers still hear it), no extra gap */
+.ds-msg[data-run='more'] .ds-msg-meta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.ds-chat > .ds-msg[data-run='more'] {
+  margin-top: calc(2px - var(--ds-space-3));
+}
+
+/* After a link led here: a frame for about 5 seconds (js highlightMessage) */
+.ds-msg[data-jumped] .ds-msg-bubble {
+  outline: 3px solid var(--ds-color-msg-jump);
+  outline-offset: 2px;
+}
+/* One sentence beside the time, e.g. "The message of this link isn't in this chat." */
+.ds-msg-tip {
+  display: inline-block;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font-size: var(--ds-text-xs);
+  color: var(--ds-color-text);
+  background: var(--ds-color-bg-raised);
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-sm);
+}
+
 /* ---------- Status text: calm, italic, lower case (new, for the voice call page) ---------- */
 .ds-status {
   font-size: var(--ds-text-sm);

@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bindMenu, bindSwitch, bindTabs, createSwitch, showToast } from '../src/js/index';
+import {
+  bindMenu,
+  bindMessages,
+  bindSwitch,
+  bindTabs,
+  createSwitch,
+  highlightMessage,
+  showToast,
+} from '../src/js/index';
 
 const key = (el: Element, k: string) =>
   el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
@@ -189,6 +197,54 @@ describe('toast', () => {
     showToast('b');
     expect(document.querySelectorAll('.ds-toast-region')).toHaveLength(1);
     expect(document.querySelectorAll('.ds-toast')).toHaveLength(2);
+  });
+});
+
+describe('chat messages', () => {
+  it('has the "always" mode and a 44px touch target for "Words said"', () => {
+    const css = readFileSync('src/components.css', 'utf8');
+    expect(css).toMatch(/\[data-ds-words='always'\] \.ds-msg-words-btn \{\s*display: none/);
+    expect(css).toMatch(/\[data-ds-words='always'\] \.ds-msg-words\[hidden\] \{\s*display: block/);
+    expect(css).toMatch(/\(hover: none\)[\s\S]*?\.ds-msg-words-btn::after \{[\s\S]*?inset: -6px/);
+  });
+
+  it('opens and closes "Words said" with aria-expanded', () => {
+    document.body.innerHTML = `
+      <div class="ds-chat">
+        <article class="ds-msg ds-msg--agent">
+          <button type="button" class="ds-msg-words-btn" data-ds-toggle aria-controls="w">Words said</button>
+          <div class="ds-msg-words" id="w" hidden>said</div>
+        </article>
+      </div>`;
+    const chat = document.querySelector<HTMLElement>('.ds-chat')!;
+    const h = bindMessages(chat);
+    const btn = chat.querySelector<HTMLButtonElement>('button')!;
+    const words = document.getElementById('w')!;
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    btn.click();
+    expect(words.hidden).toBe(false);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    btn.click();
+    expect(words.hidden).toBe(true);
+    h.destroy();
+    btn.click();
+    expect(words.hidden).toBe(true);
+  });
+
+  it('needs no inline styles (CSP style-src self)', () => {
+    for (const f of ['demo/index.html', 'src/components.css', 'src/looks/call.css']) {
+      expect(readFileSync(f, 'utf8')).not.toMatch(/\sstyle="/);
+    }
+  });
+
+  it('frames a message for a while after a link led to it', () => {
+    vi.useFakeTimers();
+    const m = document.createElement('article');
+    highlightMessage(m, 5000);
+    expect(m.hasAttribute('data-jumped')).toBe(true);
+    vi.advanceTimersByTime(5000);
+    expect(m.hasAttribute('data-jumped')).toBe(false);
+    vi.useRealTimers();
   });
 });
 

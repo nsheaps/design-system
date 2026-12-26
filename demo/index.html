@@ -127,6 +127,899 @@
         </button>
       </label>
 
+      <h2 class="demo-h2">Chat messages</h2>
+      <h3 class="demo-h3">
+        Recommended (B): said is filled, typed is outlined; both say how in words
+      </h3>
+      <label class="demo-row"
+        ><input type="checkbox" data-demo-words-always /> Words said: always shown (else only by the
+        button)</label
+      >
+      <div class="ds-panel ds-chat demo-chat" data-demo-chat data-demo-words>
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">docs</span
+            ><span class="ds-msg-said"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="4" y="4" width="8" height="8" rx="1" />
+              </svg>
+              cut off</span
+            >
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                I'm on it. I'll start with the switch for push to talk, because most questions are
+                about that.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="ds-msg-words-btn"
+              data-ds-toggle
+              aria-controls="X-w1"
+              aria-expanded="false"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h2l3-2.5v9L5 10H3z" />
+                <path d="M10.5 6a3 3 0 0 1 0 4M12.5 4.5a5 5 0 0 1 0 7" /></svg
+              ><span class="ds-visually-hidden">Words said</span>
+            </button>
+          </div>
+          <div class="ds-msg-words" id="X-w1" hidden>
+            <span class="ds-msg-words-label">Words said</span>
+            <p>
+              I'm on it. I'll start with the switch
+              <span class="ds-msg-cut"
+                ><svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="4" width="8" height="8" rx="1" /></svg
+                ><span class="ds-visually-hidden">you began to talk here:</span></span
+              >
+              <s>for push to talk, because most questions are about that.</s>
+            </p>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            >
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Wait, begin with the pictures.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said" data-state="interim">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            ><span>still coming in</span>
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>and then the part about</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            >
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Use the green one</p></div>
+          </div>
+          <p class="ds-msg-note">Not understood for certain</p>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+                <path d="M4 7h1M7 7h1M10 7h1M5 9.5h6" />
+              </svg>
+              typed</span
+            >
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Here is the link: docs/pictures/first-page.png</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+                <path d="M4 7h1M7 7h1M10 7h1M5 9.5h6" />
+              </svg>
+              typed</span
+            ><span>on <a class="ds-msg-time" href="#">Pictures for the first page</a></span>
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Looks good to me.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed" data-state="pending">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+                <path d="M4 7h1M7 7h1M10 7h1M5 9.5h6" />
+              </svg>
+              typed</span
+            ><span>not sent yet</span>
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>One more thing…</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">docs</span><span class="ds-msg-said">said differently</span>
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>Fine, the pictures come first. The switch comes after that.</p>
+            </div>
+            <button
+              type="button"
+              class="ds-msg-words-btn"
+              data-ds-toggle
+              aria-controls="X-w2"
+              aria-expanded="false"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h2l3-2.5v9L5 10H3z" />
+                <path d="M10.5 6a3 3 0 0 1 0 4M12.5 4.5a5 5 0 0 1 0 7" /></svg
+              ><span class="ds-visually-hidden">Words said</span>
+            </button>
+          </div>
+          <div class="ds-msg-words" id="X-w2" hidden>
+            <span class="ds-msg-words-label">Words said</span>
+            <p>Fine, pictures first, then the switch.</p>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">docs</span><span class="ds-msg-said">speaking…</span>
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Two of three parts are written.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">docs</span><span class="ds-msg-said">only written</span
+            ><span class="ds-msg-edited">edited</span>
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>The settings part is still missing.</p></div>
+          </div>
+        </article>
+        <button
+          type="button"
+          class="ds-msg-unsaid"
+          data-ds-toggle
+          aria-controls="X-unsaid"
+          aria-expanded="false"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 4l4 4-4 4" />
+          </svg>
+          1 reply not said
+        </button>
+        <div class="ds-msg-unsaid-group" id="X-unsaid" hidden>
+          <article class="ds-msg ds-msg--agent" data-said="not">
+            <div class="ds-msg-meta">
+              <span class="ds-msg-who">docs</span
+              ><span class="ds-msg-said">not said: you were talking</span>
+              <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+            </div>
+            <div class="ds-msg-body">
+              <div class="ds-msg-bubble"><p>I'll also check the links on the first page.</p></div>
+            </div>
+          </article>
+        </div>
+        <p>
+          <span class="ds-msg-tip" role="status">The message of this link isn't in this chat.</span>
+        </p>
+      </div>
+      <h3 class="demo-h3">Proposal A: the same bubble, only the icon and word differ</h3>
+      <div class="ds-panel demo-chat ds-chat demo-proposal-a" data-demo-chat>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            >
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Wait, begin with the pictures.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+                <path d="M4 7h1M7 7h1M10 7h1M5 9.5h6" />
+              </svg>
+              typed</span
+            >
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Here is the link: docs/pictures/first-page.png</p></div>
+          </div>
+        </article>
+      </div>
+      <h3 class="demo-h3">Proposal C: said as a quoted transcript, typed as a bubble</h3>
+      <div class="ds-panel demo-chat ds-chat demo-proposal-c" data-demo-chat>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            >
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Wait, begin with the pictures.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+                <path d="M4 7h1M7 7h1M10 7h1M5 9.5h6" />
+              </svg>
+              typed</span
+            >
+            <a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Here is the link: docs/pictures/first-page.png</p></div>
+          </div>
+        </article>
+      </div>
+
+      <h2 class="demo-h2">Time of a message: four ideas</h2>
+      <h3 class="demo-h3">
+        Time 1 (recommended): inside the box, with the said/typed icon; name only once per run
+      </h3>
+      <div class="ds-panel ds-chat demo-chat demo-narrow">
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta"><span class="ds-msg-who">docs</span></div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                Two of three parts are written.<a class="ds-msg-stamp" href="#" title="9:41:13 AM"
+                  ><span class="ds-visually-hidden">reply at</span>9:41</a
+                >
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--agent" data-run="more">
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                I'm on it. I'll start with the switch for push to talk, because most questions are
+                about that, and then the pictures for the first page.<a
+                  class="ds-msg-stamp"
+                  href="#"
+                  title="9:41:13 AM"
+                  ><span class="ds-visually-hidden">reply at</span>9:41</a
+                >
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta"><span class="ds-msg-who">Sam</span></div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                Wait.<a class="ds-msg-stamp" href="#" title="9:42:13 AM"
+                  ><svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                    /></svg
+                  ><span class="ds-visually-hidden">said at</span>9:42</a
+                >
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said" data-run="more">
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                Begin with the pictures, the switch can come after that, and keep it short.<a
+                  class="ds-msg-stamp"
+                  href="#"
+                  title="9:42:13 AM"
+                  ><svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                    /></svg
+                  ><span class="ds-visually-hidden">said at</span>9:42</a
+                >
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said" data-run="more">
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                Thanks.<a class="ds-msg-stamp" href="#" title="9:42:13 AM"
+                  ><svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                    /></svg
+                  ><span class="ds-visually-hidden">said at</span>9:42</a
+                >
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed" data-run="more">
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                docs/pictures/first-page.png<a class="ds-msg-stamp" href="#" title="9:43:13 AM"
+                  ><svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+                    <path d="M4 7h1M7 7h1M10 7h1M5 9.5h6" /></svg
+                  ><span class="ds-visually-hidden">typed at</span>9:43</a
+                >
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+      <h3 class="demo-h3">Time 2: in the name line, once per run of the same person</h3>
+      <div class="ds-panel ds-chat demo-chat demo-narrow">
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">docs</span><span class="ds-msg-how"></span
+            ><a class="ds-msg-time" href="#" title="9:41:13 AM">9:41 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Two of three parts are written.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--agent" data-run="more">
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                I'm on it. I'll start with the switch for push to talk, because most questions are
+                about that, and then the pictures for the first page.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            ><a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Wait.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said" data-run="more">
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                <span class="ds-visually-hidden">said</span>Begin with the pictures, the switch can
+                come after that, and keep it short.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said" data-run="more">
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p><span class="ds-visually-hidden">said</span>Thanks.</p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed" data-run="more">
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p><span class="ds-visually-hidden">typed</span>docs/pictures/first-page.png</p>
+            </div>
+          </div>
+        </article>
+      </div>
+      <h3 class="demo-h3">Time 3: beside the box, in the gutter</h3>
+      <div class="ds-panel ds-chat demo-chat demo-narrow">
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta"><span class="ds-msg-who">docs</span></div>
+          <div class="ds-msg-body demo-gutter">
+            <div class="ds-msg-bubble"><p>Two of three parts are written.</p></div>
+            <a class="ds-msg-time demo-gutter-time" href="#" title="9:41:13 AM">9:41</a>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--agent" data-run="more">
+          <div class="ds-msg-body demo-gutter">
+            <div class="ds-msg-bubble">
+              <p>
+                I'm on it. I'll start with the switch for push to talk, because most questions are
+                about that, and then the pictures for the first page.
+              </p>
+            </div>
+            <a class="ds-msg-time demo-gutter-time" href="#" title="9:41:13 AM">9:41</a>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta"><span class="ds-msg-who">Sam</span></div>
+          <div class="ds-msg-body demo-gutter">
+            <div class="ds-msg-bubble"><p>Wait.</p></div>
+            <a class="ds-msg-time demo-gutter-time" href="#" title="9:42:13 AM"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                /></svg
+              >9:42</a
+            >
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said" data-run="more">
+          <div class="ds-msg-body demo-gutter">
+            <div class="ds-msg-bubble">
+              <p>Begin with the pictures, the switch can come after that, and keep it short.</p>
+            </div>
+            <a class="ds-msg-time demo-gutter-time" href="#" title="9:42:13 AM"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                /></svg
+              >9:42</a
+            >
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said" data-run="more">
+          <div class="ds-msg-body demo-gutter">
+            <div class="ds-msg-bubble"><p>Thanks.</p></div>
+            <a class="ds-msg-time demo-gutter-time" href="#" title="9:42:13 AM"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                /></svg
+              >9:42</a
+            >
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed" data-run="more">
+          <div class="ds-msg-body demo-gutter">
+            <div class="ds-msg-bubble"><p>docs/pictures/first-page.png</p></div>
+            <a class="ds-msg-time demo-gutter-time" href="#" title="9:43:13 AM"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+                <path d="M4 7h1M7 7h1M10 7h1M5 9.5h6" /></svg
+              >9:43</a
+            >
+          </div>
+        </article>
+      </div>
+      <h3 class="demo-h3">Time 4: today, a line above every message</h3>
+      <div class="ds-panel ds-chat demo-chat demo-narrow">
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">docs</span><span class="ds-msg-how"></span
+            ><a class="ds-msg-time" href="#" title="9:41:13 AM">9:41 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Two of three parts are written.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">docs</span><span class="ds-msg-how"></span
+            ><a class="ds-msg-time" href="#" title="9:41:13 AM">9:41 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>
+                I'm on it. I'll start with the switch for push to talk, because most questions are
+                about that, and then the pictures for the first page.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            ><a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Wait.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            ><a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>Begin with the pictures, the switch can come after that, and keep it short.</p>
+            </div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="said">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2zM4 8a4 4 0 0 0 8 0M8 12v2"
+                />
+              </svg>
+              said</span
+            ><a class="ds-msg-time" href="#" title="9:42:13 AM">9:42 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>Thanks.</p></div>
+          </div>
+        </article>
+        <article class="ds-msg ds-msg--user" data-kind="typed">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">Sam</span
+            ><span class="ds-msg-how"
+              ><svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+                <path d="M4 7h1M7 7h1M10 7h1M5 9.5h6" />
+              </svg>
+              typed</span
+            ><a class="ds-msg-time" href="#" title="9:43:13 AM">9:43 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble"><p>docs/pictures/first-page.png</p></div>
+          </div>
+        </article>
+      </div>
+
       <h2 class="demo-h2">Menu</h2>
       <div class="ds-menu-wrapper">
         <button type="button" class="ds-btn" data-menu-trigger aria-controls="X-menu">
