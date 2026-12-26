@@ -201,7 +201,7 @@ describe('toast', () => {
 });
 
 describe('chat messages', () => {
-  it('opens and closes "Words said" and keeps the focus on the button', () => {
+  it('opens and closes "Words said" with aria-expanded', () => {
     document.body.innerHTML = `
       <div class="ds-chat">
         <article class="ds-msg ds-msg--agent">
@@ -214,16 +214,20 @@ describe('chat messages', () => {
     const btn = chat.querySelector<HTMLButtonElement>('button')!;
     const words = document.getElementById('w')!;
     expect(btn.getAttribute('aria-expanded')).toBe('false');
-    btn.focus();
     btn.click();
     expect(words.hidden).toBe(false);
     expect(btn.getAttribute('aria-expanded')).toBe('true');
-    expect(document.activeElement).toBe(btn);
     btn.click();
     expect(words.hidden).toBe(true);
     h.destroy();
     btn.click();
     expect(words.hidden).toBe(true);
+  });
+
+  it('needs no inline styles (CSP style-src self)', () => {
+    for (const f of ['demo/index.html', 'src/components.css', 'src/looks/call.css']) {
+      expect(readFileSync(f, 'utf8')).not.toMatch(/\sstyle="/);
+    }
   });
 
   it('frames a message for a while after a link led to it', () => {

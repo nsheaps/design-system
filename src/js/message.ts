@@ -13,7 +13,7 @@ export interface MessagesHandle {
 function toggle(button: HTMLElement): void {
   const target = document.getElementById(button.getAttribute('aria-controls') ?? '');
   if (!target) return;
-  const open = button.getAttribute('aria-expanded') !== 'true';
+  const open = target.hidden; // from the target, so buttons added later stay right
   button.setAttribute('aria-expanded', String(open));
   target.hidden = !open;
 }

@@ -685,6 +685,7 @@
   overflow-wrap: anywhere;
   border: 1px solid transparent;
   border-radius: var(--ds-radius-msg);
+  display: flow-root; /* holds the floated time when it drops to its own line */
 }
 .ds-msg-bubble > p {
   margin: 0;
@@ -734,7 +735,7 @@
 .ds-msg-words-btn {
   position: absolute;
   top: calc(-1 * var(--ds-space-3));
-  right: var(--ds-space-2);
+  inset-inline-end: var(--ds-space-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -743,12 +744,13 @@
   padding: 0;
   color: var(--ds-color-text-muted);
   background: var(--ds-color-bg);
-  border: 1px solid var(--ds-color-border-strong);
+  border: 1px solid var(--ds-color-text-muted); /* 3:1 or more for the edge */
   border-radius: var(--ds-radius-md);
   cursor: pointer;
   opacity: 0;
 }
 .ds-msg:hover .ds-msg-words-btn,
+.ds-msg:focus-within .ds-msg-words-btn,
 .ds-msg-words-btn:focus-visible,
 .ds-msg-words-btn[aria-expanded='true'] {
   opacity: 1;
@@ -756,7 +758,8 @@
 .ds-msg-words-btn[aria-expanded='true'] {
   color: var(--ds-color-text);
 }
-@media (hover: none) {
+/* No mouse: always shown, 44px, below the reply (proposal 229: "below the time") */
+@media (hover: none), (any-hover: none) {
   .ds-msg-words-btn {
     position: static;
     width: 44px;
@@ -825,15 +828,16 @@
  * message keeps its kind even without the meta line. It is the link to the message;
  * put the time with seconds in its title. */
 .ds-msg-stamp {
-  float: right;
+  float: inline-end;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin: 0.3em 0 -0.25em var(--ds-space-3);
+  margin-block: 0.3em -0.25em;
+  margin-inline-start: var(--ds-space-3);
   font-size: var(--ds-text-xs);
   font-style: normal;
   line-height: 1.6;
-  color: var(--ds-color-text-muted);
+  color: var(--ds-color-msg-muted);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -844,9 +848,14 @@
   outline: var(--ds-focus-width) solid var(--ds-color-focus);
   outline-offset: var(--ds-focus-offset);
 }
-/* The same person again: no name line, no extra gap */
+/* The same person again: no visible name line (screen readers still hear it), no extra gap */
 .ds-msg[data-run='more'] .ds-msg-meta {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 .ds-chat > .ds-msg[data-run='more'] {
   margin-top: calc(2px - var(--ds-space-3));

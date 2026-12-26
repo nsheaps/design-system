@@ -64,7 +64,7 @@ Each is drawn at 360 px with short and long messages, a run of three from the sa
 | A link led here                       | a 3 px frame for about 5 seconds                                                                                                                 | `highlightMessage(el)`                              |
 | The linked message isn't in this chat | one sentence in a small box                                                                                                                      | `.ds-msg-tip`                                       |
 
-**Keyboard and screen readers:** "Words said" is a real button with `aria-expanded`, and the focus stays on it. Where there is a mouse it is invisible until the message is hovered or the button has focus; where there is no mouse it is always shown, 44 px. The stop sign has hidden words ("you began to talk here"). The time inside the box has hidden words too ("said at").
+**Keyboard and screen readers:** "Words said" is a real button with `aria-expanded`, and the focus stays on it. Where there is a mouse it is invisible until the message is hovered or the button has focus; where there is no mouse it is always shown, 44 px. The stop mark (a filled square) has hidden words ("you began to talk here"). The time inside the box has hidden words too ("said at").
 
 ## Open
 
