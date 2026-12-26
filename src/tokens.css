@@ -168,6 +168,8 @@
   --ds-slider-track-height: 6px;
   --ds-slider-thumb: 20px;
   --ds-slider-mark-height: 14px; /* the default's mark, taller than the track */
+  /* Choice list: rows scroll inside this height */
+  --ds-choice-max-height: 22rem;
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;
@@ -207,6 +209,10 @@
   --ds-color-msg-typed-border: var(--ds-color-text-muted); /* 4.5:1, so the outline is seen */
   --ds-color-msg-interim: var(--ds-color-msg-muted); /* still coming in: grey, italic */
   --ds-color-msg-jump: var(--ds-color-focus); /* frame after a link led to a message */
+  /* Text field and native select: as high as a control; the border keeps 4.5:1 */
+  --ds-field-height: var(--ds-control-height);
+  --ds-field-radius: var(--ds-radius-md);
+  --ds-color-field-border: var(--ds-color-text-muted);
   --ds-tab-radius: var(--ds-radius-sm);
   --ds-tab-weight: var(--ds-weight-normal);
   --ds-tab-selected-weight: var(--ds-weight-medium);

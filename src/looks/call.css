@@ -89,11 +89,12 @@
   --ds-icon-btn-radius: 12px;
   --ds-opacity-disabled: 0.5;
   --ds-radius-panel: 12px;
-  --ds-radius-dialog: 16px;
   --ds-color-link: light-dark(#0b6b50, #5fd0ab); /* links in the main colour */
   /* Said bubble, green-tinted: text 14:1 / 12:1, quiet text 4.95 / 5.8 */
   --ds-color-msg-said-bg: light-dark(#e3efe9, #203029);
   --ds-color-msg-muted: light-dark(#5a6864, #9caba6);
+  --ds-field-radius: 12px;
+  --ds-radius-dialog: 16px; /* corners of a window (old-computer-measured.md) */
 
   /* Tabs (settings window): 44px, corners 12, semibold; chosen = box + line, no hover colour */
   --ds-tab-min-height: 44px;

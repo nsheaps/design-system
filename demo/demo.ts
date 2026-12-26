@@ -12,6 +12,9 @@ import {
   bindSlider,
   bindSwitch,
   bindTabs,
+  createChoiceList,
+  type ChoiceItem,
+  type ChoiceListHandle,
   initToasts,
   showToast,
   showUpdateToast,
@@ -127,9 +130,82 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
       onChange: (v) => showToast(`Set to ${v}`, { type: 'success' }),
     }),
   );
+  panel.querySelectorAll<HTMLElement>('[data-demo-choice]').forEach((box) => {
+    const list = createChoiceList({
+      label: 'Voice of docs',
+      value: 'imogen',
+      items: demoVoices(),
+      onChoose: (v) => showToast(`Chose ${v}`, { type: 'success' }),
+      onHear: (v) => {
+        list.setPlaying(v);
+        window.setTimeout(() => list.setPlaying(null), 2000);
+      },
+      onStopHearing: () => list.setPlaying(null),
+      onInstall: (v) => fakeInstall(list, v),
+      onStop: (v) => list.update(v, { state: 'missing', progress: 0 }),
+    });
+    box.append(list.el);
+  });
   panel
     .querySelectorAll<HTMLElement>('[data-update-toast]')
     .forEach((b) => b.addEventListener('click', () => showUpdateToast('1.2.3')));
+}
+
+function demoVoices(): ChoiceItem[] {
+  const phonon = ['Zoey', 'Arthur', 'Beatrice', 'Cyrus', 'Delphine', 'Edmund', 'Florence'];
+  return [
+    { value: 'imogen', name: 'Imogen', detail: 'English (UK) · Phonon', isDefault: true },
+    {
+      value: 'daniel',
+      name: 'Daniel',
+      detail: 'English (UK) · voice of the Mac',
+      hasSample: false,
+    },
+    {
+      value: 'karen',
+      name: 'Karen',
+      detail: 'English (Australia) · voice of the Mac',
+      state: 'unavailable',
+      reason: 'Not on this Mac',
+      hasSample: false,
+    },
+    {
+      value: 'long',
+      name: 'Bartholomew-Maximilian, the voice with a rather long name',
+      detail: 'English (US) · Phonon',
+      state: 'failed',
+      error: 'the line broke off',
+      size: '312 MB',
+      source: 'ollama.com',
+      licence: 'Apache 2.0',
+    },
+    ...phonon.map((n): ChoiceItem => ({
+      value: n.toLowerCase(),
+      name: n,
+      detail: 'English (US) · Phonon',
+      state: 'missing',
+      size: '312 MB',
+      source: 'ollama.com, github.com',
+      licence: 'Apache 2.0, MIT',
+    })),
+  ];
+}
+
+function fakeInstall(list: ChoiceListHandle, value: string): void {
+  let p = 0;
+  list.update(value, { state: 'installing', progress: 0 });
+  const timer = window.setInterval(() => {
+    p += 0.2;
+    if (
+      list.el.querySelector(`[data-value="${value}"]`)?.getAttribute('data-state') !== 'installing'
+    ) {
+      window.clearInterval(timer); // stopped
+    } else if (p >= 1) {
+      window.clearInterval(timer);
+      list.update(value, { state: 'ready' });
+      list.setValue(value);
+    } else list.update(value, { progress: p });
+  }, 1000);
 }
 
 function main(): void {

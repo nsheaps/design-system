@@ -170,6 +170,8 @@
   --ds-slider-track-height: 6px;
   --ds-slider-thumb: 20px;
   --ds-slider-mark-height: 14px; /* the default's mark, taller than the track */
+  /* Choice list: rows scroll inside this height */
+  --ds-choice-max-height: 22rem;
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;
@@ -209,6 +211,10 @@
   --ds-color-msg-typed-border: var(--ds-color-text-muted); /* 4.5:1, so the outline is seen */
   --ds-color-msg-interim: var(--ds-color-msg-muted); /* still coming in: grey, italic */
   --ds-color-msg-jump: var(--ds-color-focus); /* frame after a link led to a message */
+  /* Text field and native select: as high as a control; the border keeps 4.5:1 */
+  --ds-field-height: var(--ds-control-height);
+  --ds-field-radius: var(--ds-radius-md);
+  --ds-color-field-border: var(--ds-color-text-muted);
   --ds-tab-radius: var(--ds-radius-sm);
   --ds-tab-weight: var(--ds-weight-normal);
   --ds-tab-selected-weight: var(--ds-weight-medium);
@@ -831,6 +837,353 @@
       }
     };
   }
+  // src/js/choice-list.ts
+  var defaultTexts = {
+    hear: (n) => `Hear ${n}`,
+    stopInstalling: (n) => `Stop installing ${n}`,
+    installed: (n) => `${n} is ready`,
+    noSample: "No example to hear",
+    notInstalled: (size) => size ? `Not installed · ${size}` : "Not installed",
+    installing: (p) => `Installing… ${p}%`,
+    failed: (e) => e ? `Couldn't install: ${e}` : "Couldn't install",
+    question: (i) => [
+      `Install ${i.name}?`,
+      i.size,
+      i.source && `from ${i.source}`,
+      i.licence && `licence ${i.licence}`
+    ].filter(Boolean).join(" · "),
+    install: "Install",
+    notNow: "Not now",
+    stop: "Stop",
+    tryAgain: "Try again",
+    isDefault: "default",
+    filter: "Find",
+    shown: (s, a) => `${s} of ${a} shown`
+  };
+  var counter = 0;
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className)
+      node.className = className;
+    if (text !== undefined)
+      node.textContent = text;
+    return node;
+  }
+  function button(className, text) {
+    const b = el("button", `ds-btn ${className}`, text);
+    b.type = "button";
+    return b;
+  }
+  function statusText(item, t) {
+    switch (item.state) {
+      case "missing":
+        return t.notInstalled(item.size);
+      case "installing":
+        return t.installing(Math.round((item.progress ?? 0) * 100));
+      case "failed":
+        return t.failed(item.error);
+      case "unavailable":
+        return item.reason ?? "";
+      default:
+        return item.hasSample === false ? t.noSample : "";
+    }
+  }
+  function createChoiceList(options) {
+    const t = { ...defaultTexts, ...options.texts };
+    const id = `ds-choice-${++counter}`;
+    const items = new Map(options.items.map((i) => [i.value, { ...i }]));
+    let current = options.value;
+    let playing = null;
+    let asking = null;
+    let focused = current;
+    const root = el("div", "ds-choice");
+    const fieldset = el("fieldset", "ds-choice-list");
+    fieldset.append(el("legend", "ds-choice-legend", options.label));
+    const live = el("p", "ds-visually-hidden");
+    live.setAttribute("role", "status");
+    let filter = null;
+    let count = null;
+    if (items.size >= (options.filterFrom ?? 8)) {
+      const label = el("label", "ds-choice-filter");
+      label.append(el("span", "ds-choice-filter-label", t.filter));
+      filter = el("input", "ds-input");
+      filter.type = "search";
+      filter.setAttribute("aria-controls", `${id}-rows`);
+      label.append(filter);
+      count = el("span", "ds-choice-count");
+      count.setAttribute("aria-live", "polite");
+      root.append(label, count);
+    }
+    const rows = el("div", "ds-choice-rows");
+    rows.id = `${id}-rows`;
+    fieldset.append(rows);
+    root.append(fieldset, live);
+    const rowEls = new Map;
+    function draw(value) {
+      const item = items.get(value);
+      if (!item)
+        return;
+      const row = renderRow(item);
+      const old = rowEls.get(value);
+      const hadFocus = old?.contains(document.activeElement) ? document.activeElement : null;
+      if (old)
+        old.replaceWith(row);
+      else
+        rows.append(row);
+      rowEls.set(value, row);
+      if (filter?.value)
+        onFilter();
+      if (hadFocus instanceof HTMLElement) {
+        const same = hadFocus.dataset.part ? row.querySelector(`[data-part="${hadFocus.dataset.part}"]`) : null;
+        (same ?? row.querySelector("input"))?.focus();
+      }
+    }
+    function renderRow(item) {
+      const state = item.state ?? "ready";
+      const row = el("div", "ds-choice-row");
+      row.dataset.value = item.value;
+      row.dataset.state = state;
+      if (item.value === current)
+        row.dataset.chosen = "";
+      const main = el("label", "ds-choice-main");
+      const radio = el("input", "ds-choice-radio");
+      radio.type = "radio";
+      radio.name = id;
+      radio.value = item.value;
+      radio.checked = item.value === current;
+      radio.disabled = state === "unavailable" || state === "installing";
+      radio.dataset.part = "radio";
+      const text = el("span", "ds-choice-text");
+      const name = el("span", "ds-choice-name", item.name);
+      text.append(name);
+      if (item.isDefault)
+        text.append(el("span", "ds-choice-tag", t.isDefault));
+      if (item.detail)
+        text.append(el("span", "ds-choice-detail", item.detail));
+      main.append(radio, text);
+      row.append(main);
+      if (item.hasSample !== false)
+        row.append(renderHear(item, radio.disabled));
+      const status = statusText(item, t);
+      if (status) {
+        const s = el("span", "ds-choice-status", status);
+        s.id = `${id}-${cssId(item.value)}-status`;
+        radio.setAttribute("aria-describedby", s.id);
+        row.append(s);
+      }
+      const extra = renderExtra(item, state);
+      if (extra)
+        row.append(extra);
+      return row;
+    }
+    function renderHear(item, radioDisabled) {
+      const on = playing === item.value;
+      const b = button("ds-btn--ghost ds-choice-hear", "");
+      b.append(icon(on ? "M4 4h8v8H4z" : "M5 3l8 5-8 5z"));
+      b.setAttribute("aria-label", t.hear(item.name));
+      b.setAttribute("aria-pressed", String(on));
+      b.dataset.part = "hear";
+      b.dataset.always = String(radioDisabled);
+      b.tabIndex = radioDisabled || item.value === (focused ?? current) ? 0 : -1;
+      b.addEventListener("click", () => on ? options.onStopHearing?.(item.value) : options.onHear?.(item.value));
+      return b;
+    }
+    function renderExtra(item, state) {
+      if (state === "installing") {
+        const box = el("div", "ds-choice-extra");
+        const bar = el("progress", "ds-choice-progress");
+        bar.max = 1;
+        bar.value = item.progress ?? 0;
+        bar.setAttribute("aria-label", t.installing(Math.round((item.progress ?? 0) * 100)));
+        const stop = button("ds-choice-stop", t.stop);
+        stop.setAttribute("aria-label", t.stopInstalling(item.name));
+        stop.dataset.part = "stop";
+        stop.addEventListener("click", () => options.onStop?.(item.value));
+        box.append(bar, stop);
+        return box;
+      }
+      if (state === "failed" && asking !== item.value) {
+        const box = el("div", "ds-choice-extra");
+        const retry = button("ds-choice-retry", t.tryAgain);
+        retry.setAttribute("aria-label", `${t.tryAgain}: ${item.name}`);
+        retry.dataset.part = "retry";
+        retry.addEventListener("click", () => startInstall(item.value));
+        box.append(retry);
+        return box;
+      }
+      if (asking !== item.value || state !== "missing" && state !== "failed")
+        return null;
+      const box = el("div", "ds-choice-extra ds-choice-question");
+      box.setAttribute("role", "group");
+      const q = el("p", "ds-choice-question-text", t.question(item));
+      q.id = `${id}-${cssId(item.value)}-q`;
+      box.setAttribute("aria-labelledby", q.id);
+      const install = button("ds-btn--primary", state === "failed" ? t.tryAgain : t.install);
+      install.dataset.part = "install";
+      install.addEventListener("click", () => startInstall(item.value));
+      const later = button("", t.notNow);
+      later.dataset.part = "later";
+      later.addEventListener("click", () => {
+        asking = null;
+        draw(item.value);
+        rowEls.get(item.value)?.querySelector("input")?.focus();
+      });
+      box.append(q, install, later);
+      return box;
+    }
+    function startInstall(value) {
+      asking = null;
+      options.onInstall?.(value);
+      draw(value);
+      focusIn(value, ["stop", "retry", "radio"]);
+    }
+    function focusIn(value, parts) {
+      const row = rowEls.get(value);
+      for (const part of parts) {
+        const target = row?.querySelector(`[data-part="${part}"]`);
+        if (target && !target.disabled)
+          return target.focus();
+      }
+    }
+    function announce(text) {
+      live.textContent = "";
+      live.textContent = text;
+    }
+    function setFocused(value) {
+      if (focused === value)
+        return;
+      focused = value;
+      rowEls.forEach((row, v) => {
+        const hear = row.querySelector(".ds-choice-hear");
+        if (hear)
+          hear.tabIndex = v === value || hear.dataset.always === "true" ? 0 : -1;
+      });
+    }
+    const onChange = (e) => {
+      const radio = e.target;
+      if (radio.type !== "radio")
+        return;
+      const item = items.get(radio.value);
+      if (!item)
+        return;
+      const state = item.state ?? "ready";
+      if (state === "missing" || state === "failed") {
+        radio.checked = false;
+        const was = current ? rowEls.get(current)?.querySelector("input") : null;
+        if (was)
+          was.checked = true;
+        const before = asking;
+        asking = item.value;
+        if (before && before !== item.value)
+          draw(before);
+        draw(item.value);
+        announce(t.question(item));
+        return;
+      }
+      const before = current;
+      current = item.value;
+      if (asking) {
+        const a = asking;
+        asking = null;
+        draw(a);
+      }
+      if (before)
+        draw(before);
+      draw(item.value);
+      options.onChoose?.(item.value);
+    };
+    const onFocusIn = (e) => {
+      const row = e.target.closest(".ds-choice-row");
+      if (row?.dataset.value)
+        setFocused(row.dataset.value);
+    };
+    const onFilter = () => {
+      if (!filter || !count)
+        return;
+      const q = filter.value.trim().toLowerCase();
+      let shown = 0;
+      rowEls.forEach((row, v) => {
+        const item = items.get(v);
+        const hay = `${item?.name} ${item?.detail ?? ""}`.toLowerCase();
+        const show = !q || hay.includes(q) || v === current || v === asking;
+        row.hidden = !show;
+        if (show)
+          shown++;
+      });
+      count.textContent = q ? t.shown(shown, items.size) : "";
+    };
+    items.forEach((_, v) => draw(v));
+    fieldset.addEventListener("change", onChange);
+    fieldset.addEventListener("focusin", onFocusIn);
+    filter?.addEventListener("input", onFilter);
+    return {
+      el: root,
+      value: () => current,
+      setValue: (value) => {
+        if (!items.has(value))
+          return;
+        const before = current;
+        current = value;
+        if (before)
+          draw(before);
+        draw(value);
+      },
+      update: (value, patch) => {
+        const item = items.get(value);
+        if (!item)
+          return;
+        const was = item.state ?? "ready";
+        Object.assign(item, patch);
+        const now = item.state ?? "ready";
+        const row = rowEls.get(value);
+        if (was === "installing" && now === "installing" && row) {
+          const p = Math.round((item.progress ?? 0) * 100);
+          const bar = row.querySelector("progress");
+          if (bar) {
+            bar.value = item.progress ?? 0;
+            bar.setAttribute("aria-label", t.installing(p));
+          }
+          const status = row.querySelector(".ds-choice-status");
+          if (status)
+            status.textContent = t.installing(p);
+          return;
+        }
+        draw(value);
+        if (was !== now)
+          announce(now === "ready" ? t.installed(item.name) : `${item.name}: ${statusText(item, t)}`);
+      },
+      setPlaying: (value) => {
+        const before = playing;
+        playing = value;
+        if (before)
+          draw(before);
+        if (value)
+          draw(value);
+      },
+      destroy: () => {
+        fieldset.removeEventListener("change", onChange);
+        fieldset.removeEventListener("focusin", onFocusIn);
+        filter?.removeEventListener("input", onFilter);
+        root.remove();
+      }
+    };
+  }
+  function icon(path) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("aria-hidden", "true");
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", path);
+    svg.append(p);
+    return svg;
+  }
+  function cssId(value) {
+    return value.replace(/[^\w-]/g, "_");
+  }
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
   function group(name) {
@@ -937,7 +1290,77 @@
       ...sliderFormats[s.dataset.demoSlider ?? ""],
       onChange: (v) => showToast(`Set to ${v}`, { type: "success" })
     }));
+    panel.querySelectorAll("[data-demo-choice]").forEach((box) => {
+      const list = createChoiceList({
+        label: "Voice of docs",
+        value: "imogen",
+        items: demoVoices(),
+        onChoose: (v) => showToast(`Chose ${v}`, { type: "success" }),
+        onHear: (v) => {
+          list.setPlaying(v);
+          window.setTimeout(() => list.setPlaying(null), 2000);
+        },
+        onStopHearing: () => list.setPlaying(null),
+        onInstall: (v) => fakeInstall(list, v),
+        onStop: (v) => list.update(v, { state: "missing", progress: 0 })
+      });
+      box.append(list.el);
+    });
     panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
+  }
+  function demoVoices() {
+    const phonon = ["Zoey", "Arthur", "Beatrice", "Cyrus", "Delphine", "Edmund", "Florence"];
+    return [
+      { value: "imogen", name: "Imogen", detail: "English (UK) · Phonon", isDefault: true },
+      {
+        value: "daniel",
+        name: "Daniel",
+        detail: "English (UK) · voice of the Mac",
+        hasSample: false
+      },
+      {
+        value: "karen",
+        name: "Karen",
+        detail: "English (Australia) · voice of the Mac",
+        state: "unavailable",
+        reason: "Not on this Mac",
+        hasSample: false
+      },
+      {
+        value: "long",
+        name: "Bartholomew-Maximilian, the voice with a rather long name",
+        detail: "English (US) · Phonon",
+        state: "failed",
+        error: "the line broke off",
+        size: "312 MB",
+        source: "ollama.com",
+        licence: "Apache 2.0"
+      },
+      ...phonon.map((n) => ({
+        value: n.toLowerCase(),
+        name: n,
+        detail: "English (US) · Phonon",
+        state: "missing",
+        size: "312 MB",
+        source: "ollama.com, github.com",
+        licence: "Apache 2.0, MIT"
+      }))
+    ];
+  }
+  function fakeInstall(list, value) {
+    let p = 0;
+    list.update(value, { state: "installing", progress: 0 });
+    const timer = window.setInterval(() => {
+      p += 0.2;
+      if (list.el.querySelector(`[data-value="${value}"]`)?.getAttribute("data-state") !== "installing") {
+        window.clearInterval(timer);
+      } else if (p >= 1) {
+        window.clearInterval(timer);
+        list.update(value, { state: "ready" });
+        list.setValue(value);
+      } else
+        list.update(value, { progress: p });
+    }, 1000);
   }
   function main() {
     initToasts();

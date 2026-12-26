@@ -10,6 +10,8 @@ import {
   createSwitch,
   highlightMessage,
   bindSlider,
+  createChoiceList,
+  type ChoiceItem,
   showToast,
 } from '../src/js/index';
 
@@ -200,6 +202,133 @@ describe('toast', () => {
     showToast('b');
     expect(document.querySelectorAll('.ds-toast-region')).toHaveLength(1);
     expect(document.querySelectorAll('.ds-toast')).toHaveLength(2);
+  });
+});
+
+describe('choice list', () => {
+  const voices = (): ChoiceItem[] => [
+    { value: 'a', name: 'Imogen', detail: 'English · Phonon', isDefault: true },
+    { value: 'b', name: 'Daniel', hasSample: false },
+    { value: 'c', name: 'Zoey', state: 'missing', size: '312 MB', source: 'x.com', licence: 'MIT' },
+    { value: 'd', name: 'Karen', state: 'unavailable', reason: 'Not on this Mac' },
+  ];
+  function make(extra: Partial<Parameters<typeof createChoiceList>[0]> = {}) {
+    const list = createChoiceList({ label: 'Voice', items: voices(), value: 'a', ...extra });
+    document.body.append(list.el);
+    const radio = (v: string) =>
+      list.el.querySelector<HTMLInputElement>(`[data-value="${v}"] input[type="radio"]`)!;
+    const row = (v: string) => list.el.querySelector<HTMLElement>(`[data-value="${v}"]`)!;
+    return { list, radio, row };
+  }
+  const choose = (r: HTMLInputElement) => {
+    r.checked = true;
+    r.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  it('is a named radio group with the current choice checked', () => {
+    const { list, radio, row } = make();
+    expect(list.el.querySelector('legend')?.textContent).toBe('Voice');
+    expect(radio('a').checked).toBe(true);
+    expect(row('a').hasAttribute('data-chosen')).toBe(true);
+    expect(radio('d').disabled).toBe(true);
+    expect(document.getElementById(radio('d').getAttribute('aria-describedby')!)?.textContent).toBe(
+      'Not on this Mac',
+    );
+  });
+
+  it('chooses a ready row', () => {
+    const onChoose = vi.fn();
+    const { list, radio, row } = make({ onChoose });
+    choose(radio('b'));
+    expect(onChoose).toHaveBeenCalledWith('b');
+    expect(list.value()).toBe('b');
+    expect(row('b').hasAttribute('data-chosen')).toBe(true);
+    expect(row('a').hasAttribute('data-chosen')).toBe(false);
+  });
+
+  it('asks before installing a missing row, and keeps the choice', () => {
+    const onChoose = vi.fn();
+    const onInstall = vi.fn();
+    const { list, radio, row } = make({ onChoose, onInstall });
+    choose(radio('c'));
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(list.value()).toBe('a');
+    expect(radio('a').checked).toBe(true);
+    const q = row('c').querySelector('.ds-choice-question')!;
+    expect(q.getAttribute('role')).toBe('group');
+    expect(q.textContent).toContain('312 MB');
+    expect(q.textContent).toContain('MIT');
+    row('c').querySelector<HTMLButtonElement>('[data-part="install"]')!.click();
+    expect(onInstall).toHaveBeenCalledWith('c');
+    expect(row('c').querySelector('.ds-choice-question')).toBeNull();
+  });
+
+  it('"Not now" closes the question', () => {
+    const { radio, row } = make();
+    choose(radio('c'));
+    row('c').querySelector<HTMLButtonElement>('[data-part="later"]')!.click();
+    expect(row('c').querySelector('.ds-choice-question')).toBeNull();
+  });
+
+  it('shows progress with Stop, then "Try again" after a failure', () => {
+    const onStop = vi.fn();
+    const { list, radio, row } = make({ onStop });
+    list.update('c', { state: 'installing', progress: 0.45 });
+    expect(row('c').querySelector('.ds-choice-status')?.textContent).toBe('Installing… 45%');
+    expect(radio('c').disabled).toBe(true);
+    row('c').querySelector<HTMLButtonElement>('[data-part="stop"]')!.click();
+    expect(onStop).toHaveBeenCalledWith('c');
+    const stop = row('c').querySelector('[data-part="stop"]');
+    list.update('c', { progress: 0.6 }); // progress only: the same Stop button stays
+    expect(row('c').querySelector('[data-part="stop"]')).toBe(stop);
+    expect(row('c').querySelector('.ds-choice-status')?.textContent).toBe('Installing… 60%');
+    list.update('c', { state: 'failed', error: 'the line broke off' });
+    expect(row('c').querySelector('.ds-choice-status')?.textContent).toContain('broke off');
+    expect(list.el.querySelector('[role="status"]')?.textContent).toContain('broke off');
+    expect(row('c').querySelector('[data-part="retry"]')?.textContent).toBe('Try again');
+    choose(radio('c'));
+    expect(row('c').querySelector('[data-part="install"]')?.textContent).toBe('Try again');
+  });
+
+  it('moves the focus to Stop after Install, and ignores unknown values', () => {
+    const { list, radio, row } = make({
+      onInstall: (v) => list.update(v, { state: 'installing', progress: 0 }),
+    });
+    choose(radio('c'));
+    row('c').querySelector<HTMLButtonElement>('[data-part="install"]')!.click();
+    expect(document.activeElement).toBe(row('c').querySelector('[data-part="stop"]'));
+    list.setValue('nope');
+    expect(list.value()).toBe('a');
+    list.destroy();
+    expect(list.el.isConnected).toBe(false);
+  });
+
+  it('has one hear button in the Tab order, a pressed state, and none without an example', () => {
+    const onHear = vi.fn();
+    const { list, row } = make({ onHear });
+    const hear = (v: string) => row(v).querySelector<HTMLButtonElement>('.ds-choice-hear');
+    expect(hear('a')!.tabIndex).toBe(0);
+    expect(hear('c')!.tabIndex).toBe(-1);
+    expect(hear('b')).toBeNull();
+    expect(row('b').querySelector('.ds-choice-status')?.textContent).toBe('No example to hear');
+    hear('a')!.click();
+    expect(onHear).toHaveBeenCalledWith('a');
+    list.setPlaying('a');
+    expect(hear('a')!.getAttribute('aria-pressed')).toBe('true');
+    expect(hear('a')!.getAttribute('aria-label')).toBe('Hear Imogen');
+    // the unavailable row's radio can't be focused, so its button stays reachable
+    expect(hear('d')!.tabIndex).toBe(0);
+  });
+
+  it('filters many rows and keeps the choice visible', () => {
+    const { list, row } = make({ filterFrom: 2 });
+    const search = list.el.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'zoe';
+    search.dispatchEvent(new Event('input'));
+    expect(row('c').hidden).toBe(false);
+    expect(row('b').hidden).toBe(true);
+    expect(row('a').hidden).toBe(false); // the current choice stays
+    expect(list.el.querySelector('.ds-choice-count')?.textContent).toBe('2 of 4 shown');
   });
 });
 
