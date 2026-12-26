@@ -24,7 +24,7 @@ First version: quick, not complete. See [What's not here yet](#whats-not-here-ye
   "update" pill. Every colour uses `light-dark()`, so one declaration covers both themes.
 - **Spacing** `--ds-space-*`, **type** `--ds-font-*`, `--ds-text-*`, `--ds-weight-*`,
   `--ds-leading-*`, **radius** `--ds-radius-*`, **shadow** `--ds-shadow-*`, **motion**
-  `--ds-duration-*` (set to 0 under `prefers-reduced-motion`), **layers** `--ds-z-*`.
+  `--ds-duration-*`, all multiplied by `--ds-motion-scale` (five steps with `data-ds-motion="slowest|slower|normal|faster|fastest"`: 2, 1.5, 1, 0.67, 0.4; 0 under `prefers-reduced-motion`, which wins; JS reads it with `motionScale()`), **layers** `--ds-z-*`.
 
 **Theme**: follows the OS by default. Force it with class `dark`/`light` (Cept's convention) or
 `data-theme="dark|light"` on `<html>` or on any element. Themes nest, which is how the demo

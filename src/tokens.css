@@ -123,11 +123,14 @@
   --ds-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2); /* dialog */
   --ds-shadow-inverse: 0 4px 12px rgba(0, 0, 0, 0.3); /* update toast */
 
-  /* ---------- Motion ---------- */
-  --ds-duration-fast: 0.12s; /* tab hover */
-  --ds-duration-base: 0.15s; /* button hover */
-  --ds-duration-slow: 0.2s; /* switch, toast in */
-  --ds-duration-slower: 0.3s; /* update toast in/out */
+  /* ---------- Motion ----------
+   * Every time is multiplied by --ds-motion-scale: one setting for all animation speed.
+   * Steps, on <html> (or any container): data-ds-motion="slowest|slower|normal|faster|fastest".
+   * The device's "reduce motion" wins: the scale is then 0 whatever the step.
+   * JS animations read it with motionScale() from js/motion.ts (0 stays 0).
+   * Indicators that carry a meaning (a spinner, a joining/reconnecting ring) don't scale to 0:
+   * they keep their own period and must stay recognisable standing still (shape + words). */
+  --ds-motion-scale: 1;
   --ds-ease-out: ease-out;
   --ds-ease: ease;
 
@@ -193,7 +196,13 @@
  * :root, they would keep the default values inside [data-ds-look].
  */
 :root,
-[data-ds-look] {
+[data-ds-look],
+[data-ds-motion] {
+  --ds-duration-fast: calc(0.12s * var(--ds-motion-scale)); /* tab hover */
+  --ds-duration-base: calc(0.15s * var(--ds-motion-scale)); /* button hover */
+  --ds-duration-slow: calc(0.2s * var(--ds-motion-scale)); /* switch, toast in */
+  --ds-duration-slower: calc(0.3s * var(--ds-motion-scale)); /* update toast in/out */
+  --ds-duration-scroll: calc(1s * var(--ds-motion-scale)); /* scroll to the end after sending */
   --ds-color-switch-on: var(--ds-color-accent);
   --ds-color-inverted-bg: var(--ds-color-text); /* Unmute, Hold to talk while held */
   --ds-color-inverted-text: var(--ds-color-bg-page);
@@ -226,12 +235,25 @@
   --ds-color-slider-mark: var(--ds-color-text-muted);
 }
 
+[data-ds-motion='slowest'] {
+  --ds-motion-scale: 2;
+}
+[data-ds-motion='slower'] {
+  --ds-motion-scale: 1.5;
+}
+[data-ds-motion='normal'] {
+  --ds-motion-scale: 1;
+}
+[data-ds-motion='faster'] {
+  --ds-motion-scale: 0.67;
+}
+[data-ds-motion='fastest'] {
+  --ds-motion-scale: 0.4;
+}
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --ds-duration-fast: 0s;
-    --ds-duration-base: 0s;
-    --ds-duration-slow: 0s;
-    --ds-duration-slower: 0s;
+  :root,
+  [data-ds-motion] {
+    --ds-motion-scale: 0;
   }
 }
 

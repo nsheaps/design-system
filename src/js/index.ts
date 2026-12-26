@@ -22,3 +22,4 @@ export {
   type ChoiceState,
   type ChoiceTexts,
 } from './choice-list';
+export { motionScale } from './motion';
