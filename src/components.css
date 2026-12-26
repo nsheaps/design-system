@@ -4,13 +4,20 @@
  * Source file for each part is noted above its block.
  */
 
+/* Cept gets border-box from Tailwind's reset; the parts need it for Cept's widths. */
+:where([class^='ds-'], [class*=' ds-']),
+:where([class^='ds-'], [class*=' ds-'])::before,
+:where([class^='ds-'], [class*=' ds-'])::after {
+  box-sizing: border-box;
+}
+
 /* ---------- Base (opt-in: add class "ds" to <body> or a wrapper) ---------- */
 .ds {
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-base);
-  line-height: var(--ds-leading-normal);
+  line-height: var(--ds-leading-base);
   color: var(--ds-color-text);
-  background: var(--ds-color-bg);
+  background: var(--ds-color-bg-page);
 }
 
 .ds-visually-hidden {
@@ -47,7 +54,7 @@
   padding: var(--ds-space-2) var(--ds-space-3);
   font: inherit;
   font-size: var(--ds-text-sm);
-  line-height: var(--ds-leading-tight);
+  line-height: var(--ds-leading-base);
   color: var(--ds-color-text-secondary);
   background: var(--ds-color-bg-muted);
   border: 1px solid var(--ds-color-border-strong);
@@ -57,24 +64,29 @@
     background-color var(--ds-duration-base),
     color var(--ds-duration-base);
 }
-.ds-btn:hover {
+.ds-btn:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--ds-color-bg-muted-hover);
 }
+/* Cept .cept-settings-action-btn:disabled: 0.45 */
 .ds-btn:disabled,
 .ds-btn[aria-disabled='true'] {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
-}
-.ds-btn:disabled:hover {
-  background: var(--ds-color-bg-muted);
 }
 
 .ds-btn--primary {
+  padding: var(--ds-space-2) var(--ds-space-4);
+  font-weight: var(--ds-weight-medium);
   color: var(--ds-color-on-accent);
   background: var(--ds-color-accent);
   border-color: transparent;
+  border-radius: var(--ds-radius-md);
 }
-.ds-btn--primary:hover {
+.ds-btn--primary:disabled,
+.ds-btn--primary[aria-disabled='true'] {
+  opacity: 0.5; /* Cept .cept-wizard-primary-btn:disabled */
+}
+.ds-btn--primary:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--ds-color-accent-hover);
 }
 
@@ -83,7 +95,7 @@
   background: none;
   border-color: var(--ds-color-danger-border);
 }
-.ds-btn--danger:hover {
+.ds-btn--danger:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--ds-color-danger-hover-bg);
 }
 
@@ -92,9 +104,9 @@
   background: none;
   border-color: transparent;
 }
-.ds-btn--ghost:hover {
+.ds-btn--ghost:hover:not(:disabled, [aria-disabled='true']) {
   color: var(--ds-color-text-secondary);
-  background: var(--ds-color-bg-active);
+  background: var(--ds-color-bg-icon-hover);
 }
 
 /* Square icon button, 28px (close, menu trigger). Give it aria-label. */
@@ -106,9 +118,9 @@
   background: none;
   border-color: transparent;
 }
-.ds-btn--icon:hover {
+.ds-btn--icon:hover:not(:disabled, [aria-disabled='true']) {
   color: var(--ds-color-text-muted);
-  background: var(--ds-color-bg-active);
+  background: var(--ds-color-bg-icon-hover);
 }
 
 /* Call controls (new; built from the same tokens for the voice call page) */
@@ -124,15 +136,15 @@
   border-radius: var(--ds-radius-full);
 }
 .ds-btn--call {
-  background: var(--ds-color-success);
+  background: #15803d; /* white text 5:1 */
 }
-.ds-btn--call:hover {
-  background: #15803d;
+.ds-btn--call:hover:not(:disabled, [aria-disabled='true']) {
+  background: #166534;
 }
 .ds-btn--hangup {
   background: #dc2626;
 }
-.ds-btn--hangup:hover {
+.ds-btn--hangup:hover:not(:disabled, [aria-disabled='true']) {
   background: #b91c1c;
 }
 
@@ -184,12 +196,15 @@
 
 /* Setting row: name + description on the left, control on the right
  * (Cept .cept-settings-toggle-row / -label / -name / -desc) */
+/* Use <label class="ds-setting-row"> so the whole row toggles the switch, as in Cept. */
 .ds-setting-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ds-space-4);
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-2) 0;
   padding: var(--ds-space-2) 0;
+  cursor: pointer;
 }
 .ds-setting-label {
   flex: 1;
@@ -273,7 +288,8 @@
 .ds-menu-item--danger {
   color: var(--ds-color-danger);
 }
-.ds-menu-item--danger:hover {
+.ds-menu-item--danger:hover:not([aria-disabled='true']),
+.ds-menu-item--danger:focus-visible {
   background: var(--ds-color-danger-hover-bg);
 }
 .ds-menu-divider {
@@ -363,7 +379,7 @@
   border: none;
   border-radius: var(--ds-radius-sm);
   cursor: pointer;
-  opacity: 0.6;
+  opacity: 0.5;
   transition: opacity var(--ds-duration-base);
 }
 .ds-toast-close:hover,
@@ -376,12 +392,12 @@
   position: fixed;
   bottom: var(--ds-space-6);
   left: 50%;
-  z-index: var(--ds-z-toast);
+  z-index: var(--ds-z-update-toast);
   display: flex;
   align-items: center;
   gap: var(--ds-space-3);
   padding: var(--ds-space-3) var(--ds-space-5);
-  font-family: var(--ds-font-sans);
+  font-family: var(--ds-font-system);
   font-size: var(--ds-text-base);
   color: var(--ds-color-inverse-text);
   background: var(--ds-color-inverse-bg);
@@ -397,14 +413,13 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
-.ds-update-toast .ds-toast-close {
+.ds-update-toast .ds-toast-close,
+.ds-update-toast .ds-toast-close:hover {
   color: var(--ds-color-inverse-muted);
   font-size: 1.1rem;
   line-height: 1;
   padding: 0 var(--ds-space-1);
-}
-.ds-update-toast .ds-toast-close:hover {
-  color: var(--ds-color-inverse-text);
+  opacity: 1;
 }
 
 /* ---------- Settings window: dialog + tabs on the left ----------
@@ -450,7 +465,18 @@
   align-items: center;
   gap: var(--ds-space-1);
   font-size: var(--ds-text-xs);
-  color: var(--ds-color-success-strong);
+  color: var(--ds-color-success);
+  animation: ds-saved-fade 1.5s var(--ds-ease-out) forwards;
+}
+/* Re-show it by removing and re-adding the element (or the class), as Cept re-mounts it. */
+@keyframes ds-saved-fade {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .ds-settings-body {
@@ -504,20 +530,31 @@
   display: none;
 }
 
-/* Phone: tabs move to the top and scroll sideways */
-@media (max-width: 560px) {
+/* Phone (Cept settings-styles.css @media max-width 640px): full-screen window,
+ * tabs on top, scrolling sideways. */
+@media (max-width: 640px) {
+  .ds-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
   .ds-settings-body {
     flex-direction: column;
   }
   .ds-tabs {
     flex-direction: row;
-    width: auto;
+    width: 100%;
     overflow-x: auto;
     border-right: none;
     border-bottom: 1px solid var(--ds-color-border);
   }
   .ds-tab {
     flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 
@@ -526,5 +563,5 @@
   font-size: var(--ds-text-sm);
   font-style: italic;
   text-transform: lowercase;
-  color: var(--ds-color-text-subtle);
+  color: var(--ds-color-text-muted);
 }

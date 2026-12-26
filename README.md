@@ -45,23 +45,42 @@ Needs a browser with `light-dark()` (Chrome/Edge 123+, Firefox 120+, Safari 17.5
 | Theme                               | `applyTheme()`                                                   | `settings/useTheme.ts`                                                                                                          |
 | Call / hang-up buttons, status text | `.ds-btn--call`, `.ds-btn--hangup`, `.ds-status`                 | new, for the voice call page, built from the same tokens                                                                        |
 
-Changes from Cept: class prefix `cept-` → `ds-`; `.dark .x` overrides → tokens; the update
-toast's inline styles → classes (so it works under `style-src 'self'`); tabs, menu and switch
-follow the WAI-ARIA patterns (Cept's tabs and menu are plain buttons); the settings window uses
-native `<dialog>`; tabs move to the top under 560px wide; toasts pause while hovered or focused.
+The values match Cept's computed styles (light and dark, including hover). The parts need
+`box-sizing: border-box`, which Cept gets from Tailwind's reset; `components.css` sets it on
+every `ds-*` element. The primary button is Cept's `.cept-wizard-primary-btn`
+(`settings/settings-styles.css`). The `.ds` base class gives the app shell's background
+(`bg-white dark:bg-gray-900` in `App.tsx`) and Tailwind's font list and 1.5 line height.
+
+Deliberate differences from Cept:
+
+| What                         | Cept                           | Here                                                           | Why                                                                    |
+| ---------------------------- | ------------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Class names                  | `cept-*`, `.dark .x` overrides | `ds-*`, tokens with `light-dark()`                             | one shared system; one declaration per colour                          |
+| Update toast                 | inline styles                  | classes                                                        | works under `style-src 'self'`                                         |
+| Tabs, menu, switch           | plain buttons                  | WAI-ARIA tabs / menu button / switch, keyboard as listed below | keyboard and screen reader support                                     |
+| Settings window              | `div` overlay                  | native modal `<dialog>`                                        | focus stays inside, Escape, focus return, inert page, from the browser |
+| Toasts while the window open | above the window (z-index)     | moved inside the open `<dialog>`, back to `<body>` on close    | a modal `<dialog>` is in the top layer, which no z-index can reach     |
+| Toast timer                  | fixed 5s                       | pauses while hovered or focused                                | WCAG 2.2.1 (timing adjustable)                                         |
+| Danger menu item hover       | `!important`                   | a selector as specific as the grey hover                       | same look, no `!important`                                             |
+| Status text colour           | (new)                          | muted grey, 4.8:1 on white                                     | the subtle grey was 2.5:1                                              |
+| Call button green            | (new)                          | `#15803d`, 5:1 with white text                                 | Cept's success green `#16a34a` is 3.3:1                                |
+| Call / hang-up / status      | none                           | new parts from the same tokens                                 | asked for by the voice call page                                       |
 
 ### Keyboard and screen readers
 
 - **Switch**: a native `<button role="switch" aria-checked>`; Space/Enter toggle. Label it
-  with `aria-labelledby` or `aria-label`.
-- **Tabs**: `role=tablist/tab/tabpanel`, one tab in the Tab order, Up/Down/Left/Right move and
+  with `aria-labelledby` or `aria-label`. Wrap the row in `<label class="ds-setting-row">` so
+  a click anywhere on it toggles, as in Cept.
+- **Tabs**: `role=tablist/tab/tabpanel`, `aria-orientation` follows the layout, one tab in the Tab order, Up/Down/Left/Right move and
   select (wrapping), Home/End.
 - **Menu**: Enter/Space/Down open on the first item, Up opens on the last, arrows/Home/End move,
   Enter/Space choose, Escape closes and returns focus, Tab or a click outside closes.
   `aria-disabled="true"` items stay focusable but can't be chosen.
-- **Settings window**: native modal `<dialog>`: focus stays inside, Escape closes, focus returns
+- **Settings window**: native modal `<dialog>`, full screen with tabs on top at 640px and
+  below (as Cept): focus stays inside, Escape closes, focus returns
   to the opener; a click on the backdrop or any `[data-ds-close]` closes.
-- **Toasts**: one `role=status` live region, created up front by `initToasts()`; errors are
+- **Toasts**: one `role=status` live region, created up front by `initToasts()`, moved into an
+  open modal `<dialog>` so it stays on top and usable; errors are
   `role=alert`; each has a labelled dismiss button; auto-dismiss pauses on hover and focus.
 - Focus ring on every control (`:focus-visible`), `forced-colors` support for the switch.
 

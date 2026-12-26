@@ -66,8 +66,17 @@ export function bindTabs(tablist: HTMLElement, options: TabsOptions = {}): TabsH
     select(next, true);
   };
 
+  // The CSS turns the column into a row on a phone; keep aria-orientation in step.
+  const syncOrientation = (): void => {
+    const dir = getComputedStyle(tablist).flexDirection;
+    if (dir)
+      tablist.setAttribute('aria-orientation', dir.startsWith('row') ? 'horizontal' : 'vertical');
+  };
+
   tablist.addEventListener('click', onClick);
   tablist.addEventListener('keydown', onKeyDown);
+  tablist.addEventListener('focusin', syncOrientation);
+  syncOrientation();
   const initial = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
   select(initial >= 0 ? initial : 0);
 
@@ -76,6 +85,7 @@ export function bindTabs(tablist: HTMLElement, options: TabsOptions = {}): TabsH
     destroy: () => {
       tablist.removeEventListener('click', onClick);
       tablist.removeEventListener('keydown', onKeyDown);
+      tablist.removeEventListener('focusin', syncOrientation);
     },
   };
 }

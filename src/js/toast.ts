@@ -24,14 +24,36 @@ function getRegion(doc: Document = document): HTMLElement {
   el.setAttribute('role', 'status');
   el.setAttribute('aria-live', 'polite');
   el.setAttribute('aria-relevant', 'additions');
-  doc.body.append(el);
   regions.set(doc, el);
   return el;
 }
 
+/** The open modal <dialog>, if any (`:modal` throws in engines that lack it). */
+function openModal(doc: Document): HTMLElement | null {
+  try {
+    return doc.querySelector<HTMLElement>('dialog:modal');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A modal <dialog> sits in the top layer and makes the rest of the page inert, so a toast
+ * in <body> would be dimmed and unclickable under it. In Cept toasts sit above the settings
+ * window, so while a modal is open the toast goes inside it, and back to <body> on close.
+ */
+function placeIn(el: HTMLElement, doc: Document): void {
+  const host = openModal(doc) ?? doc.body;
+  if (el.parentElement === host) return;
+  host.append(el);
+  if (host !== doc.body) {
+    host.addEventListener('close', () => doc.body.append(el), { once: true });
+  }
+}
+
 /** Call once at start-up so the live regions exist before the first toast. */
 export function initToasts(doc: Document = document): void {
-  getRegion(doc);
+  placeIn(getRegion(doc), doc);
 }
 
 function closeIcon(doc: Document): SVGSVGElement {
@@ -98,6 +120,7 @@ export function showToast(text: string, options: ToastOptions = {}): () => void 
     toast.remove();
   };
   close.addEventListener('click', dismiss);
+  placeIn(region, doc);
   region.append(toast);
   stop = pausableTimer(toast, duration, dismiss);
   return dismiss;
@@ -126,7 +149,7 @@ export function showUpdateToast(version: string, options: UpdateToastOptions = {
   close.setAttribute('aria-label', 'Dismiss notification');
   close.textContent = '×';
   el.append(span, close);
-  doc.body.append(el);
+  placeIn(el, doc);
   // Insert the text after the region exists so it is announced.
   requestAnimationFrame(() => {
     span.textContent = options.text ?? `App updated to v${version}`;

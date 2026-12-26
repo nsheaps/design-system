@@ -15,13 +15,21 @@
   color-scheme: light dark;
 
   /* ---------- Colour: surfaces ---------- */
-  --ds-color-bg: light-dark(#ffffff, #1e1e1e); /* dialog, page */
+  --ds-color-bg-page: light-dark(#ffffff, #111827); /* app shell: Tailwind white / gray-900 */
+  --ds-color-bg: light-dark(#ffffff, #1e1e1e); /* dialog, sidebar */
   --ds-color-bg-subtle: light-dark(#fbfbfa, #1e1e1e); /* sidebar */
   --ds-color-bg-raised: light-dark(#ffffff, #262626); /* menu, popover */
   --ds-color-bg-muted: light-dark(#f3f4f6, #333333); /* secondary button, badge */
   --ds-color-bg-muted-hover: light-dark(#e5e7eb, #404040);
   --ds-color-bg-hover: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
-  --ds-color-bg-active: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.1));
+  --ds-color-bg-active: light-dark(
+    rgba(0, 0, 0, 0.06),
+    rgba(255, 255, 255, 0.1)
+  ); /* selected tab */
+  --ds-color-bg-icon-hover: light-dark(
+    rgba(0, 0, 0, 0.06),
+    rgba(255, 255, 255, 0.06)
+  ); /* close, menu trigger */
   --ds-color-overlay: rgba(0, 0, 0, 0.4);
 
   /* ---------- Colour: text ---------- */
@@ -38,7 +46,7 @@
   --ds-color-accent: #3b82f6; /* switch on (same in both themes in Cept) */
   --ds-color-accent-hover: #2563eb;
   --ds-color-on-accent: #ffffff;
-  --ds-color-focus: #2563eb;
+  --ds-color-focus: light-dark(#2563eb, #60a5fa);
   --ds-color-switch-off: light-dark(#d1d5db, #525252);
   --ds-color-switch-thumb: #ffffff;
 
@@ -46,7 +54,6 @@
   --ds-color-danger-hover-bg: light-dark(#fef2f2, rgba(239, 68, 68, 0.1));
   --ds-color-danger-border: light-dark(#fecaca, rgba(239, 68, 68, 0.3));
   --ds-color-success: #16a34a; /* "Saved" indicator */
-  --ds-color-success-strong: light-dark(#16a34a, #22c55e);
 
   /* Toast status colours (Cept shared/toast-styles.css) */
   --ds-color-info-bg: light-dark(#eff6ff, #1e293b);
@@ -81,8 +88,12 @@
   --ds-space-8: 2rem; /* 32px */
 
   /* ---------- Type ---------- */
+  /* Tailwind's default sans list (Cept's app font) */
   --ds-font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+  /* The update toast's own list (UpdateToast.tsx) */
+  --ds-font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --ds-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
   --ds-text-2xs: 0.625rem; /* 10px badge */
   --ds-text-xs: 0.75rem; /* 12px descriptions, section titles */
@@ -95,12 +106,13 @@
   --ds-weight-semibold: 600;
   --ds-weight-bold: 700;
   --ds-leading-tight: 1.25;
-  --ds-leading-normal: 1.4;
+  --ds-leading-normal: 1.4; /* toast */
+  --ds-leading-base: 1.5; /* Tailwind default: body, buttons */
   --ds-tracking-caps: 0.05em; /* uppercase section titles + badges */
 
   /* ---------- Radius ---------- */
   --ds-radius-sm: 4px; /* buttons, tabs, menu items */
-  --ds-radius-md: 6px; /* menu */
+  --ds-radius-md: 6px; /* menu, primary button */
   --ds-radius-lg: 8px; /* toast */
   --ds-radius-xl: 10px; /* dialog */
   --ds-radius-full: 9999px;
@@ -108,10 +120,8 @@
   /* ---------- Shadow ---------- */
   --ds-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.15); /* switch thumb */
   --ds-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.12); /* toast */
-  --ds-shadow-md: light-dark(
-    0 4px 16px rgba(0, 0, 0, 0.12),
-    0 4px 16px rgba(0, 0, 0, 0.4)
-  ); /* menu */
+  /* light-dark() takes colours only, so it goes inside the shadow */
+  --ds-shadow-md: 0 4px 16px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4)); /* menu */
   --ds-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2); /* dialog */
   --ds-shadow-inverse: 0 4px 12px rgba(0, 0, 0, 0.3); /* update toast */
 
@@ -127,6 +137,7 @@
   --ds-z-menu: 100;
   --ds-z-dialog: 200;
   --ds-z-toast: 10000;
+  --ds-z-update-toast: 9999;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -225,8 +236,15 @@
       e.preventDefault();
       select(next, true);
     };
+    const syncOrientation = () => {
+      const dir = getComputedStyle(tablist).flexDirection;
+      if (dir)
+        tablist.setAttribute("aria-orientation", dir.startsWith("row") ? "horizontal" : "vertical");
+    };
     tablist.addEventListener("click", onClick);
     tablist.addEventListener("keydown", onKeyDown);
+    tablist.addEventListener("focusin", syncOrientation);
+    syncOrientation();
     const initial = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
     select(initial >= 0 ? initial : 0);
     return {
@@ -234,6 +252,7 @@
       destroy: () => {
         tablist.removeEventListener("click", onClick);
         tablist.removeEventListener("keydown", onKeyDown);
+        tablist.removeEventListener("focusin", syncOrientation);
       }
     };
   }
@@ -361,12 +380,27 @@
     el.setAttribute("role", "status");
     el.setAttribute("aria-live", "polite");
     el.setAttribute("aria-relevant", "additions");
-    doc.body.append(el);
     regions.set(doc, el);
     return el;
   }
+  function openModal(doc) {
+    try {
+      return doc.querySelector("dialog:modal");
+    } catch {
+      return null;
+    }
+  }
+  function placeIn(el, doc) {
+    const host = openModal(doc) ?? doc.body;
+    if (el.parentElement === host)
+      return;
+    host.append(el);
+    if (host !== doc.body) {
+      host.addEventListener("close", () => doc.body.append(el), { once: true });
+    }
+  }
   function initToasts(doc = document) {
-    getRegion(doc);
+    placeIn(getRegion(doc), doc);
   }
   function closeIcon(doc) {
     const ns = "http://www.w3.org/2000/svg";
@@ -431,6 +465,7 @@
       toast.remove();
     };
     close.addEventListener("click", dismiss);
+    placeIn(region, doc);
     region.append(toast);
     stop = pausableTimer(toast, duration, dismiss);
     return dismiss;
@@ -449,7 +484,7 @@
     close.setAttribute("aria-label", "Dismiss notification");
     close.textContent = "×";
     el.append(span, close);
-    doc.body.append(el);
+    placeIn(el, doc);
     requestAnimationFrame(() => {
       span.textContent = options.text ?? `App updated to v${version}`;
       el.classList.add("is-shown");
