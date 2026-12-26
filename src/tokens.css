@@ -157,6 +157,8 @@
   --ds-switch-width: 36px;
   --ds-switch-height: 20px;
   --ds-switch-thumb: 16px;
+  /* Chat messages: a spoken message has a tinted fill */
+  --ds-color-msg-said-bg: light-dark(#e8eef7, #253041);
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;
@@ -189,6 +191,13 @@
   --ds-talk-font-size: var(--ds-text-lg);
   --ds-icon-btn-radius: var(--ds-radius-sm);
   --ds-radius-dialog: var(--ds-radius-xl); /* corners of a window */
+  --ds-radius-msg: var(--ds-radius-panel);
+  --ds-color-msg-agent-bg: var(--ds-color-bg);
+  --ds-color-msg-agent-border: var(--ds-color-border-strong);
+  --ds-color-msg-typed-bg: var(--ds-color-bg);
+  --ds-color-msg-typed-border: var(--ds-color-text-muted); /* 4.5:1, so the outline is seen */
+  --ds-color-msg-interim: var(--ds-color-text-muted); /* still coming in: grey, italic */
+  --ds-color-msg-jump: var(--ds-color-focus); /* frame after a link led to a message */
   --ds-tab-radius: var(--ds-radius-sm);
   --ds-tab-weight: var(--ds-weight-normal);
   --ds-tab-selected-weight: var(--ds-weight-medium);

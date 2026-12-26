@@ -6,6 +6,7 @@ import tokensCss from '../src/tokens.css' with { type: 'text' };
 import {
   applyTheme,
   bindMenu,
+  bindMessages,
   bindSettingsDialog,
   bindSwitch,
   bindTabs,
@@ -91,6 +92,7 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
         showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast as ToastType }),
       ),
     );
+  panel.querySelectorAll<HTMLElement>('[data-demo-chat]').forEach((chat) => bindMessages(chat));
   panel
     .querySelectorAll<HTMLElement>('[data-update-toast]')
     .forEach((b) => b.addEventListener('click', () => showUpdateToast('1.2.3')));

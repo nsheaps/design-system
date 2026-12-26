@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bindMenu, bindSwitch, bindTabs, createSwitch, showToast } from '../src/js/index';
+import {
+  bindMenu,
+  bindMessages,
+  bindSwitch,
+  bindTabs,
+  createSwitch,
+  highlightMessage,
+  showToast,
+} from '../src/js/index';
 
 const key = (el: Element, k: string) =>
   el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
@@ -189,6 +197,43 @@ describe('toast', () => {
     showToast('b');
     expect(document.querySelectorAll('.ds-toast-region')).toHaveLength(1);
     expect(document.querySelectorAll('.ds-toast')).toHaveLength(2);
+  });
+});
+
+describe('chat messages', () => {
+  it('opens and closes "Words said" and keeps the focus on the button', () => {
+    document.body.innerHTML = `
+      <div class="ds-chat">
+        <article class="ds-msg ds-msg--agent">
+          <button type="button" class="ds-msg-words-btn" data-ds-toggle aria-controls="w">Words said</button>
+          <div class="ds-msg-words" id="w" hidden>said</div>
+        </article>
+      </div>`;
+    const chat = document.querySelector<HTMLElement>('.ds-chat')!;
+    const h = bindMessages(chat);
+    const btn = chat.querySelector<HTMLButtonElement>('button')!;
+    const words = document.getElementById('w')!;
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    btn.focus();
+    btn.click();
+    expect(words.hidden).toBe(false);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(btn);
+    btn.click();
+    expect(words.hidden).toBe(true);
+    h.destroy();
+    btn.click();
+    expect(words.hidden).toBe(true);
+  });
+
+  it('frames a message for a while after a link led to it', () => {
+    vi.useFakeTimers();
+    const m = document.createElement('article');
+    highlightMessage(m, 5000);
+    expect(m.hasAttribute('data-jumped')).toBe(true);
+    vi.advanceTimersByTime(5000);
+    expect(m.hasAttribute('data-jumped')).toBe(false);
+    vi.useRealTimers();
   });
 });
 

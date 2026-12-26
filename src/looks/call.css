@@ -89,7 +89,11 @@
   --ds-icon-btn-radius: 12px;
   --ds-opacity-disabled: 0.5;
   --ds-radius-panel: 12px;
-  --ds-radius-dialog: 16px; /* corners of a window (old-computer-measured.md) */
+  --ds-radius-dialog: 16px;
+  --ds-color-msg-said-bg: light-dark(
+    #e3efe9,
+    #203029
+  ); /* green-tinted, text 14:1 / 12:1 */ /* corners of a window (old-computer-measured.md) */
 
   /* Tabs (settings window): 44px, corners 12, semibold; chosen = box + line, no hover colour */
   --ds-tab-min-height: 44px;

@@ -138,6 +138,74 @@
   --ds-z-dialog: 200;
   --ds-z-toast: 10000;
   --ds-z-update-toast: 9999;
+
+  /* ---------- Call page (new, not from Cept) ----------
+   * Defaults keep the look above; src/looks/call.css sets the old call page's values. */
+  --ds-color-call: #15803d; /* main action: Call, Hold to talk (white text 5:1) */
+  --ds-color-call-hover: #166534;
+  --ds-color-on-call: #ffffff;
+  --ds-color-hangup: #dc2626;
+  --ds-color-hangup-hover: #b91c1c;
+  --ds-color-on-hangup: #ffffff;
+  /* State words under a participant (15px text: 4.5:1 on page and box) */
+  --ds-color-state-talking: light-dark(#15803d, #4ade80);
+  --ds-color-state-working: light-dark(#1d4ed8, #60a5fa);
+  --ds-color-state-waiting: light-dark(#a15c00, #fbbf24); /* compacting, joining, waiting */
+  /* Rings around a participant (3:1 is enough for a ring, not for text) */
+  --ds-color-ring-talking: light-dark(#15803d, #4ade80);
+  --ds-color-ring-waiting: light-dark(#d97706, #fbbf24);
+  --ds-color-ring-track: light-dark(#e5e7eb, #404040); /* second colour of a turning ring */
+  /* Sliding switch */
+  --ds-switch-width: 36px;
+  --ds-switch-height: 20px;
+  --ds-switch-thumb: 16px;
+  /* Chat messages: a spoken message has a tinted fill */
+  --ds-color-msg-said-bg: light-dark(#e8eef7, #253041);
+  /* Tabs */
+  --ds-tab-min-height: 0;
+  --ds-color-tab-selected-border: transparent;
+  /* Focus ring */
+  --ds-focus-width: 2px;
+  --ds-focus-offset: 2px;
+  /* Large call controls: Call, Hang up, Mute, Play sound */
+  --ds-control-height: 44px;
+  --ds-control-radius: var(--ds-radius-full);
+  --ds-control-padding-x: var(--ds-space-4);
+  --ds-control-weight: var(--ds-weight-medium);
+  --ds-talk-height: 64px; /* Hold to talk */
+  --ds-icon-btn-size: 28px; /* close, menu trigger */
+  --ds-opacity-disabled: 0.45;
+  --ds-radius-panel: var(--ds-radius-xl); /* framed box, e.g. the chat */
+}
+
+/*
+ * Tokens made from other tokens. They are declared again on every look, because a
+ * var() inside a custom property is resolved where it is declared: declared only on
+ * :root, they would keep the default values inside [data-ds-look].
+ */
+:root,
+[data-ds-look] {
+  --ds-color-switch-on: var(--ds-color-accent);
+  --ds-color-inverted-bg: var(--ds-color-text); /* Unmute, Hold to talk while held */
+  --ds-color-inverted-text: var(--ds-color-bg-page);
+  --ds-color-state-idle: var(--ds-color-text-muted); /* idle, muted */
+  --ds-control-font-size: var(--ds-text-base);
+  --ds-talk-font-size: var(--ds-text-lg);
+  --ds-icon-btn-radius: var(--ds-radius-sm);
+  --ds-radius-dialog: var(--ds-radius-xl); /* corners of a window */
+  --ds-radius-msg: var(--ds-radius-panel);
+  --ds-color-msg-agent-bg: var(--ds-color-bg);
+  --ds-color-msg-agent-border: var(--ds-color-border-strong);
+  --ds-color-msg-typed-bg: var(--ds-color-bg);
+  --ds-color-msg-typed-border: var(--ds-color-text-muted); /* 4.5:1, so the outline is seen */
+  --ds-color-msg-interim: var(--ds-color-text-muted); /* still coming in: grey, italic */
+  --ds-color-msg-jump: var(--ds-color-focus); /* frame after a link led to a message */
+  --ds-tab-radius: var(--ds-radius-sm);
+  --ds-tab-weight: var(--ds-weight-normal);
+  --ds-tab-selected-weight: var(--ds-weight-medium);
+  --ds-color-tab-hover-text: var(--ds-color-text-secondary);
+  --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
+  --ds-color-tab-selected-bg: var(--ds-color-bg-active);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -538,6 +606,29 @@
     el.classList.toggle("dark", theme === "dark");
     el.classList.toggle("light", theme === "light");
   }
+  // src/js/message.ts
+  function toggle(button) {
+    const target = document.getElementById(button.getAttribute("aria-controls") ?? "");
+    if (!target)
+      return;
+    const open = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(open));
+    target.hidden = !open;
+  }
+  function bindMessages(chat) {
+    chat.querySelectorAll("[data-ds-toggle]").forEach((b) => {
+      const target = document.getElementById(b.getAttribute("aria-controls") ?? "");
+      if (!b.hasAttribute("aria-expanded"))
+        b.setAttribute("aria-expanded", String(!target?.hidden));
+    });
+    const onClick = (e) => {
+      const button = e.target.closest("[data-ds-toggle]");
+      if (button && chat.contains(button))
+        toggle(button);
+    };
+    chat.addEventListener("click", onClick);
+    return { destroy: () => chat.removeEventListener("click", onClick) };
+  }
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
   function group(name) {
@@ -615,6 +706,7 @@
         });
     });
     panel.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast })));
+    panel.querySelectorAll("[data-demo-chat]").forEach((chat) => bindMessages(chat));
     panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
   }
   function main() {
