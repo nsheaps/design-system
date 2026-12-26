@@ -206,3 +206,22 @@ describe('tokens.css', () => {
     expect([...used].filter((u) => !defined.has(u))).toEqual([]);
   });
 });
+
+describe('looks/call.css', () => {
+  const defined = new Set(
+    Array.from(readFileSync('src/tokens.css', 'utf8').matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1]),
+  );
+  const look = readFileSync('src/looks/call.css', 'utf8');
+  it('only sets tokens that tokens.css defines', () => {
+    const set = Array.from(look.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1]);
+    expect(set.length).toBeGreaterThan(30);
+    expect(set.filter((t) => !defined.has(t))).toEqual([]);
+  });
+  it('gives every colour a light and a dark value, except the switch', () => {
+    const colours = Array.from(look.matchAll(/(--ds-color-[\w-]+)\s*:\s*([^;]+);/g));
+    const single = colours.filter(
+      ([, , v]) => !/^light-dark\(|^transparent$/.test((v ?? '').trim()),
+    );
+    expect(single.map(([, n]) => n)).toEqual(['--ds-color-switch-on']);
+  });
+});

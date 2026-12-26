@@ -39,8 +39,8 @@
 .ds-tab:focus-visible,
 .ds-toast-close:focus-visible,
 .ds-dialog-close:focus-visible {
-  outline: 2px solid var(--ds-color-focus);
-  outline-offset: 2px;
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
 }
 
 /* ---------- Button ----------
@@ -70,7 +70,7 @@
 /* Cept .cept-settings-action-btn:disabled: 0.45 */
 .ds-btn:disabled,
 .ds-btn[aria-disabled='true'] {
-  opacity: 0.45;
+  opacity: var(--ds-opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -109,10 +109,10 @@
   background: var(--ds-color-bg-icon-hover);
 }
 
-/* Square icon button, 28px (close, menu trigger). Give it aria-label. */
+/* Square icon button, 28px (close, menu trigger); 44px in the call look. Give it aria-label. */
 .ds-btn--icon {
-  width: 28px;
-  height: 28px;
+  width: var(--ds-icon-btn-size);
+  height: var(--ds-icon-btn-size);
   padding: 0;
   color: var(--ds-color-text-subtle);
   background: none;
@@ -123,29 +123,69 @@
   background: var(--ds-color-bg-icon-hover);
 }
 
-/* Call controls (new; built from the same tokens for the voice call page) */
+/* ---------- Call controls (new, not from Cept) ----------
+ * Sizes and colours come from the --ds-control-*, --ds-talk-* and --ds-color-call/hangup
+ * tokens; src/looks/call.css sets the old call page's values.
+ *   .ds-btn--call     main action ("Call")
+ *   .ds-btn--hangup   filled red ("Hang up")
+ *   .ds-btn--control  neutral box ("Mute", "Play sound"); aria-pressed="true" = inverted ("Unmute")
+ *   .ds-btn--talk     large main action ("Hold to talk"); aria-pressed="true" while held */
 .ds-btn--call,
-.ds-btn--hangup {
+.ds-btn--hangup,
+.ds-btn--control,
+.ds-btn--talk {
   min-width: 44px;
-  min-height: 44px;
-  padding: var(--ds-space-2) var(--ds-space-4);
-  font-size: var(--ds-text-base);
-  font-weight: var(--ds-weight-medium);
-  color: #ffffff;
+  min-height: var(--ds-control-height);
+  padding: var(--ds-space-2) var(--ds-control-padding-x);
+  font-size: var(--ds-control-font-size);
+  font-weight: var(--ds-control-weight);
+  border-radius: var(--ds-control-radius);
+}
+.ds-btn--call,
+.ds-btn--talk {
+  color: var(--ds-color-on-call);
+  background: var(--ds-color-call);
   border-color: transparent;
-  border-radius: var(--ds-radius-full);
 }
-.ds-btn--call {
-  background: #15803d; /* white text 5:1 */
-}
-.ds-btn--call:hover:not(:disabled, [aria-disabled='true']) {
-  background: #166534;
+.ds-btn--call:hover:not(:disabled, [aria-disabled='true']),
+.ds-btn--talk:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--ds-color-call-hover);
 }
 .ds-btn--hangup {
-  background: #dc2626;
+  color: var(--ds-color-on-hangup);
+  background: var(--ds-color-hangup);
+  border-color: transparent;
 }
 .ds-btn--hangup:hover:not(:disabled, [aria-disabled='true']) {
-  background: #b91c1c;
+  background: var(--ds-color-hangup-hover);
+}
+.ds-btn--control {
+  color: var(--ds-color-text);
+  background: var(--ds-color-bg);
+  border-color: var(--ds-color-border-strong);
+}
+.ds-btn--talk {
+  width: 100%;
+  min-height: var(--ds-talk-height);
+  font-size: var(--ds-talk-font-size);
+  touch-action: none; /* holding must not scroll or zoom */
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Switched on / held: inverted. After the hover rules, with the same weight, so it wins. */
+.ds-btn--control[aria-pressed='true'],
+.ds-btn--control[aria-pressed='true']:hover,
+.ds-btn--talk[aria-pressed='true'],
+.ds-btn--talk[aria-pressed='true']:hover {
+  color: var(--ds-color-inverted-text);
+  background: var(--ds-color-inverted-bg);
+}
+
+/* Framed box, e.g. around the chat */
+.ds-panel {
+  background: var(--ds-color-bg);
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-panel);
 }
 
 /* ---------- Sliding switch ----------
@@ -165,7 +205,7 @@
   transition: background-color var(--ds-duration-slow);
 }
 .ds-switch[aria-checked='true'] {
-  background: var(--ds-color-accent);
+  background: var(--ds-color-switch-on);
 }
 .ds-switch:disabled {
   opacity: 0.5;

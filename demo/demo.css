@@ -80,6 +80,10 @@ body {
   gap: var(--ds-space-2);
   margin-bottom: var(--ds-space-3);
 }
+.demo-panel-sample {
+  padding: var(--ds-space-3) var(--ds-space-4);
+  margin-bottom: var(--ds-space-3);
+}
 .demo-static-toasts {
   display: flex;
   flex-direction: column;

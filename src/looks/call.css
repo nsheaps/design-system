@@ -1,0 +1,92 @@
+/*
+ * Call look: the colours, type and controls of the old voice call page (0.10.7).
+ * Load after tokens.css and switch it on with data-ds-look="call" on <html> or any
+ * element (it nests, like the light/dark theme). Without it, Cept's look stays.
+ *
+ * Values: nsheaps/agent-workspace wish 227, "Colours and buttons of the old call page,
+ * for design-system" (eng-voice-page and voice-plugin-dev, 2026-12-26). Contrasts there
+ * are calculated with the WCAG formula, page / box.
+ *
+ * Kept on purpose from the new page, not the old one:
+ *   - --ds-color-state-talking is the darker #0b6b30 in light mode (the ring green
+ *     #1c8f3f is only 3.8:1, too weak for 15px text).
+ *   - "working" has its own blue (--ds-color-state-working), since the main colour is green.
+ *   - Text fields keep a border in the quiet colour (not part of this file).
+ */
+
+[data-ds-look='call'] {
+  /* Surfaces: page, box (chat, fields, Mute, corner buttons), lines */
+  --ds-color-bg-page: light-dark(#f3f5f4, #111816);
+  --ds-color-bg: light-dark(#ffffff, #1a2320);
+  --ds-color-bg-subtle: light-dark(#ffffff, #1a2320);
+  --ds-color-bg-raised: light-dark(#ffffff, #1a2320);
+  --ds-color-bg-muted: light-dark(#ffffff, #1a2320);
+  --ds-color-bg-muted-hover: light-dark(#ffffff, #1a2320); /* old page: no hover colour */
+  --ds-color-bg-icon-hover: transparent;
+  --ds-color-border: light-dark(#b9c4c0, #46534f);
+  --ds-color-border-strong: light-dark(#b9c4c0, #46534f);
+
+  /* Text: 15.07 / 15.33 on the page; quiet 5.33 / 7.54 */
+  --ds-color-text: light-dark(#17211e, #e8eeec);
+  --ds-color-text-secondary: light-dark(#17211e, #e8eeec);
+  --ds-color-text-muted: light-dark(#5a6864, #9caba6);
+  --ds-color-text-subtle: light-dark(#5a6864, #9caba6);
+
+  /* Main colour green: Call, Hold to talk, links, marked things */
+  --ds-color-accent: light-dark(#0b6b50, #5fd0ab);
+  --ds-color-accent-hover: light-dark(#0b6b50, #5fd0ab);
+  --ds-color-on-accent: light-dark(#ffffff, #06231a);
+  --ds-color-call: light-dark(#0b6b50, #5fd0ab);
+  --ds-color-call-hover: light-dark(#0b6b50, #5fd0ab);
+  --ds-color-on-call: light-dark(#ffffff, #06231a);
+
+  /* Hang up: filled red */
+  --ds-color-danger: light-dark(#b3261e, #ff8f85);
+  --ds-color-hangup: light-dark(#b3261e, #ff8f85);
+  --ds-color-hangup-hover: light-dark(#b3261e, #ff8f85);
+  --ds-color-on-hangup: light-dark(#ffffff, #37060a);
+
+  /* Focus: its own blue, so it shows on green buttons too; 3px, 2px away */
+  --ds-color-focus: light-dark(#3559c7, #92acff);
+  --ds-focus-width: 3px;
+
+  /* Switch (push to talk, settings) */
+  --ds-color-switch-off: light-dark(#7c8985, #5f6e69);
+  --ds-color-switch-on: #1f8f63;
+
+  /* Unmute and Hold to talk while held: text colour on page colour */
+  --ds-color-inverted-bg: light-dark(#17211e, #e8eeec);
+  --ds-color-inverted-text: light-dark(#f3f5f4, #111816);
+
+  /* State words (15px italic) and rings */
+  --ds-color-state-talking: light-dark(#0b6b30, #58d17c);
+  --ds-color-state-working: light-dark(#3559c7, #92acff);
+  --ds-color-state-waiting: light-dark(#855600, #f0b84a);
+  --ds-color-state-idle: light-dark(#5a6864, #9caba6);
+  --ds-color-ring-talking: light-dark(#1c8f3f, #58d17c);
+  --ds-color-ring-waiting: light-dark(#a36a00, #f0b84a);
+
+  /* Type: page font 17px, small buttons and state words 15px */
+  --ds-text-sm: 0.9375rem; /* 15px */
+  --ds-text-base: 1.0625rem; /* 17px */
+  --ds-text-md: 1.25rem; /* 20px dialog title */
+  --ds-control-font-size: 1.0625rem;
+
+  /* Large controls: 52px high, corners 12px, semibold, 20px at the sides */
+  --ds-control-height: 52px;
+  --ds-control-radius: 12px;
+  --ds-control-padding-x: 20px;
+  --ds-control-weight: 600;
+  --ds-talk-height: 96px;
+  --ds-talk-font-size: 1.25rem; /* 20px */
+  --ds-icon-btn-size: 44px;
+  --ds-opacity-disabled: 0.5;
+  --ds-radius-panel: 12px;
+}
+
+/* Windows 520px high or lower: the old controls were 44px */
+@media (max-height: 520px) {
+  [data-ds-look='call'] {
+    --ds-control-height: 44px;
+  }
+}
