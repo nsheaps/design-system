@@ -9,11 +9,13 @@ import {
   bindMessages,
   bindTaskPreviews,
   bindSettingsDialog,
+  bindSlider,
   bindSwitch,
   bindTabs,
   initToasts,
   showToast,
   showUpdateToast,
+  type SliderOptions,
   type Theme,
   type ToastType,
 } from '../src/js/index';
@@ -112,6 +114,17 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
         meta.textContent = t[1];
         card.append(title, meta);
       },
+    }),
+  );
+  const sliderFormats: Record<string, SliderOptions> = {
+    speed: { format: (v) => `${v.toFixed(1)} ×`, valueText: (v) => `${v.toFixed(1)} times` },
+    steps: { format: (v) => `${v} of 5` },
+    seconds: { format: (v) => `${v.toFixed(1)} s`, valueText: (v) => `${v} seconds` },
+  };
+  panel.querySelectorAll<HTMLElement>('[data-demo-slider]').forEach((s) =>
+    bindSlider(s, {
+      ...sliderFormats[s.dataset.demoSlider ?? ''],
+      onChange: (v) => showToast(`Set to ${v}`, { type: 'success' }),
     }),
   );
   panel

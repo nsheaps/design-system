@@ -9,6 +9,7 @@ import {
   bindTabs,
   createSwitch,
   highlightMessage,
+  bindSlider,
   showToast,
 } from '../src/js/index';
 
@@ -306,6 +307,105 @@ describe('task preview', () => {
     document.dispatchEvent(new Event('scroll'));
     expect(card().hidden).toBe(true);
     h.destroy();
+  });
+});
+
+describe('slider', () => {
+  function make(value = '1.2', def = '1') {
+    document.body.innerHTML = `
+      <div class="ds-slider" data-default="${def}">
+        <label for="s">Speed</label><output class="ds-slider-value" for="s"></output>
+        <div class="ds-slider-track">
+          <input type="range" class="ds-slider-input" id="s" min="0.5" max="2" step="0.1" value="${value}">
+        </div>
+        <button type="button" class="ds-btn ds-slider-reset">Back to the default</button>
+      </div>`;
+    const root = document.querySelector<HTMLElement>('.ds-slider')!;
+    return {
+      root,
+      input: root.querySelector<HTMLInputElement>('input')!,
+      output: root.querySelector('output')!,
+      reset: root.querySelector<HTMLButtonElement>('.ds-slider-reset')!,
+    };
+  }
+
+  it('shows the value, tells screen readers, and marks a change', () => {
+    const { root, input, output, reset } = make();
+    bindSlider(root, { format: (v) => `${v.toFixed(1)} ×`, valueText: (v) => `${v} times` });
+    expect(output.textContent).toBe('1.2 ×');
+    expect(input.getAttribute('aria-valuetext')).toBe('1.2 times');
+    expect(output.getAttribute('aria-live')).toBe('off');
+    expect(root.hasAttribute('data-changed')).toBe(true);
+    expect(reset.hidden).toBe(false);
+    expect(root.style.getPropertyValue('--ds-slider-default')).toBe(String(0.5 / 1.5));
+  });
+
+  it('fires onInput while dragging and onChange on letting go', () => {
+    const { root, input } = make();
+    const onInput = vi.fn();
+    const onChange = vi.fn();
+    bindSlider(root, { onInput, onChange });
+    input.value = '1.5';
+    input.dispatchEvent(new Event('input'));
+    input.value = '1.6';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+    expect(onInput.mock.calls.map(([v]) => v)).toEqual([1.5, 1.6]);
+    expect(onChange.mock.calls).toEqual([[1.6]]);
+  });
+
+  it('"Back to the default" resets, fires both, hides itself and keeps the focus', () => {
+    const { root, input, reset } = make();
+    const onChange = vi.fn();
+    bindSlider(root, { onChange });
+    reset.click();
+    expect(input.value).toBe('1');
+    expect(onChange).toHaveBeenCalledWith(1);
+    expect(reset.hidden).toBe(true);
+    expect(root.hasAttribute('data-changed')).toBe(false);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('hides the reset at the default and on a disabled slider', () => {
+    const at = make('1');
+    bindSlider(at.root);
+    expect(at.reset.hidden).toBe(true);
+    const off = make('1.5');
+    off.input.disabled = true;
+    bindSlider(off.root);
+    expect(off.reset.hidden).toBe(true);
+  });
+
+  it('says "default" at the default, and snaps a default outside the range', () => {
+    const at = make('1');
+    bindSlider(at.root);
+    expect(at.input.getAttribute('aria-valuetext')).toBe('1, default');
+    const out = make('2', '5'); // max is 2: the browser can only reach 2
+    bindSlider(out.root);
+    expect(out.root.hasAttribute('data-changed')).toBe(false);
+    expect(out.reset.hidden).toBe(true);
+  });
+
+  it('without a default: no mark, no reset; destroy() removes the listeners', () => {
+    const { root, input, reset } = make();
+    delete root.dataset.default;
+    const onChange = vi.fn();
+    const h = bindSlider(root, { onChange });
+    expect(root.classList.contains('ds-slider--no-default')).toBe(true);
+    expect(reset.hidden).toBe(true);
+    h.destroy();
+    input.dispatchEvent(new Event('change'));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('set() changes the value without callbacks', () => {
+    const { root, output } = make();
+    const onChange = vi.fn();
+    const h = bindSlider(root, { onChange });
+    h.set(2);
+    expect(output.textContent).toBe('2');
+    expect(h.value()).toBe(2);
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
 

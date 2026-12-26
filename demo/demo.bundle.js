@@ -165,6 +165,11 @@
   --ds-color-msg-muted: light-dark(#4b5563, #a1a1aa);
   /* Text links (4.5:1 or more on page and box) */
   --ds-color-link: light-dark(#1d4ed8, #7cb4fb); /* 4.5:1+ also on the said tint */
+  /* Slider: the input is 44px high for a finger; track and thumb are drawn inside */
+  --ds-slider-hit: 44px;
+  --ds-slider-track-height: 6px;
+  --ds-slider-thumb: 20px;
+  --ds-slider-mark-height: 14px; /* the default's mark, taller than the track */
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;
@@ -210,6 +215,11 @@
   --ds-color-tab-hover-text: var(--ds-color-text-secondary);
   --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
   --ds-color-tab-selected-bg: var(--ds-color-bg-active);
+  --ds-color-slider-fill: var(--ds-color-accent);
+  --ds-color-slider-track: var(--ds-color-text-subtle); /* darker than the switch's grey */
+  --ds-color-slider-thumb: var(--ds-color-accent);
+  --ds-color-slider-thumb-ring: var(--ds-color-bg);
+  --ds-color-slider-mark: var(--ds-color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -749,6 +759,78 @@
       }
     };
   }
+  // src/js/slider.ts
+  function fraction(input, value) {
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 100);
+    return max === min ? 0 : Math.min(1, Math.max(0, (value - min) / (max - min)));
+  }
+  function snap(input, value) {
+    const probe = input.cloneNode();
+    probe.value = String(value);
+    return Number(probe.value);
+  }
+  function bindSlider(root, options = {}) {
+    const input = root.querySelector('input[type="range"]');
+    if (!input)
+      throw new Error('bindSlider: no <input type="range"> inside');
+    const output = root.querySelector(".ds-slider-value");
+    const reset = root.querySelector(".ds-slider-reset");
+    const format = options.format ?? ((v) => String(v));
+    const valueText = options.valueText ?? format;
+    const dataDefault = root.dataset.default;
+    const wanted = options.defaultValue ?? (dataDefault !== undefined ? Number(dataDefault) : undefined);
+    const def = wanted === undefined ? undefined : snap(input, wanted);
+    output?.setAttribute("aria-live", "off");
+    if (def !== undefined)
+      root.style.setProperty("--ds-slider-default", String(fraction(input, def)));
+    else
+      root.classList.add("ds-slider--no-default");
+    const render = () => {
+      const v = Number(input.value);
+      root.style.setProperty("--ds-slider-pos", String(fraction(input, v)));
+      if (output)
+        output.textContent = format(v);
+      input.setAttribute("aria-valuetext", valueText(v) + (v === def ? ", default" : ""));
+      const changed = def !== undefined && v !== def;
+      root.toggleAttribute("data-changed", changed);
+      if (reset)
+        reset.hidden = !changed || input.disabled;
+    };
+    const onInput = () => {
+      render();
+      options.onInput?.(Number(input.value));
+    };
+    const onChange = () => {
+      render();
+      options.onChange?.(Number(input.value));
+    };
+    const onReset = () => {
+      if (def === undefined)
+        return;
+      input.value = String(def);
+      render();
+      input.focus();
+      options.onInput?.(Number(input.value));
+      options.onChange?.(Number(input.value));
+    };
+    input.addEventListener("input", onInput);
+    input.addEventListener("change", onChange);
+    reset?.addEventListener("click", onReset);
+    render();
+    return {
+      value: () => Number(input.value),
+      set: (value) => {
+        input.value = String(value);
+        render();
+      },
+      destroy: () => {
+        input.removeEventListener("input", onInput);
+        input.removeEventListener("change", onChange);
+        reset?.removeEventListener("click", onReset);
+      }
+    };
+  }
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
   function group(name) {
@@ -845,6 +927,15 @@
         meta.textContent = t[1];
         card.append(title, meta);
       }
+    }));
+    const sliderFormats = {
+      speed: { format: (v) => `${v.toFixed(1)} ×`, valueText: (v) => `${v.toFixed(1)} times` },
+      steps: { format: (v) => `${v} of 5` },
+      seconds: { format: (v) => `${v.toFixed(1)} s`, valueText: (v) => `${v} seconds` }
+    };
+    panel.querySelectorAll("[data-demo-slider]").forEach((s) => bindSlider(s, {
+      ...sliderFormats[s.dataset.demoSlider ?? ""],
+      onChange: (v) => showToast(`Set to ${v}`, { type: "success" })
     }));
     panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
   }

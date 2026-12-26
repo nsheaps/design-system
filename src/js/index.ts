@@ -13,3 +13,4 @@ export { bindSettingsDialog, type SettingsDialogHandle } from './dialog';
 export { applyTheme, type Theme } from './theme';
 export { bindMessages, highlightMessage, type MessagesHandle } from './message';
 export { bindTaskPreviews, type TaskPreviewHandle, type TaskPreviewOptions } from './task-preview';
+export { bindSlider, type SliderHandle, type SliderOptions } from './slider';

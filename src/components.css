@@ -983,6 +983,186 @@ span.ds-task-link {
   color: var(--ds-color-text-muted);
 }
 
+/* ---------- Slider (new, not from Cept) ----------
+ * Native <input type="range"> inside .ds-slider; behaviour js/slider.ts sets
+ * --ds-slider-pos and --ds-slider-default (fractions 0..1), data-changed and the reset. */
+.ds-slider {
+  --ds-slider-pos: 0.5;
+  --ds-slider-default: 0.5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  margin: var(--ds-space-2) 0;
+}
+.ds-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+.ds-slider-label {
+  font-size: var(--ds-text-base);
+  font-weight: var(--ds-weight-medium);
+  color: var(--ds-color-text);
+}
+.ds-slider-value {
+  font-size: var(--ds-text-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-color-text);
+}
+/* Changed from the default: the value turns bold, so it shows without colour */
+.ds-slider[data-changed] .ds-slider-value {
+  font-weight: var(--ds-weight-semibold);
+}
+.ds-slider-track {
+  position: relative;
+}
+/* Mark for the default, under the thumb, sticking out above and below the track */
+.ds-slider-track::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(
+    var(--ds-slider-thumb) / 2 + (100% - var(--ds-slider-thumb)) * var(--ds-slider-default)
+  );
+  width: 2px;
+  height: var(--ds-slider-mark-height);
+  background: var(--ds-color-slider-mark);
+  border-radius: 1px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.ds-slider--no-default .ds-slider-track::before {
+  display: none;
+}
+.ds-slider-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--ds-slider-hit);
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y; /* sideways drags move the thumb, up and down still scrolls */
+}
+.ds-slider-input::-webkit-slider-runnable-track {
+  height: var(--ds-slider-track-height);
+  background: linear-gradient(
+    to right,
+    var(--ds-color-slider-fill)
+      calc(var(--ds-slider-thumb) / 2 + (100% - var(--ds-slider-thumb)) * var(--ds-slider-pos)),
+    var(--ds-color-slider-track) 0
+  );
+  border-radius: var(--ds-radius-full);
+}
+.ds-slider-input::-moz-range-track {
+  height: var(--ds-slider-track-height);
+  background: linear-gradient(
+    to right,
+    var(--ds-color-slider-fill)
+      calc(var(--ds-slider-thumb) / 2 + (100% - var(--ds-slider-thumb)) * var(--ds-slider-pos)),
+    var(--ds-color-slider-track) 0
+  );
+  border-radius: var(--ds-radius-full);
+}
+.ds-slider-input::-webkit-slider-thumb {
+  width: var(--ds-slider-thumb);
+  height: var(--ds-slider-thumb);
+  box-sizing: border-box;
+  margin-top: calc((var(--ds-slider-track-height) - var(--ds-slider-thumb)) / 2);
+  background: var(--ds-color-slider-thumb);
+  border: 2px solid var(--ds-color-slider-thumb-ring);
+  border-radius: 50%;
+  box-shadow: var(--ds-shadow-xs);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ds-slider-input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--ds-slider-thumb);
+  height: var(--ds-slider-thumb);
+  background: var(--ds-color-slider-thumb);
+  border: 2px solid var(--ds-color-slider-thumb-ring);
+  border-radius: 50%;
+  box-shadow: var(--ds-shadow-xs);
+}
+/* While dragging: the thumb grows a little */
+.ds-slider-input:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+.ds-slider-input:active::-moz-range-thumb {
+  transform: scale(1.15);
+}
+/* Focus ring on the thumb, not around the 44px box */
+.ds-slider-input:focus-visible {
+  outline: none;
+}
+.ds-slider-input:focus-visible::-webkit-slider-thumb {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+.ds-slider-input:focus-visible::-moz-range-thumb {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+.ds-slider-input:disabled {
+  cursor: not-allowed;
+}
+.ds-slider:has(.ds-slider-input:disabled) {
+  opacity: var(--ds-opacity-disabled);
+}
+.ds-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  font-size: var(--ds-text-xs);
+  color: var(--ds-color-text-muted);
+}
+.ds-slider-ends > :last-child {
+  text-align: right;
+}
+.ds-slider-note {
+  margin: 0;
+  font-size: var(--ds-text-xs);
+  color: var(--ds-color-text-muted);
+}
+.ds-slider-reset {
+  align-self: flex-start;
+}
+.ds-slider-reset[hidden] {
+  display: none; /* .ds-btn sets display, which would beat the hidden attribute */
+}
+@media (forced-colors: active) {
+  .ds-slider-input::-webkit-slider-runnable-track {
+    background: CanvasText;
+  }
+  .ds-slider-input::-moz-range-track {
+    background: CanvasText;
+  }
+  .ds-slider-input::-webkit-slider-thumb {
+    background: Highlight;
+  }
+  .ds-slider-input::-moz-range-thumb {
+    background: Highlight;
+  }
+  .ds-slider-track::before {
+    background: CanvasText;
+  }
+}
+
+/* A change that wasn't taken: one sentence below the setting (give it role="status").
+ * The words carry the meaning ("Not changed: …"); the colour only adds to it. */
+.ds-setting-message {
+  margin: var(--ds-space-1) 0 0;
+  font-size: var(--ds-text-sm);
+  color: var(--ds-color-text);
+}
+.ds-setting-message--refused {
+  color: var(--ds-color-error-text);
+}
+
 /* ---------- Status text: calm, italic, lower case (new, for the voice call page) ---------- */
 .ds-status {
   font-size: var(--ds-text-sm);

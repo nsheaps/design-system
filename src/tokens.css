@@ -163,6 +163,11 @@
   --ds-color-msg-muted: light-dark(#4b5563, #a1a1aa);
   /* Text links (4.5:1 or more on page and box) */
   --ds-color-link: light-dark(#1d4ed8, #7cb4fb); /* 4.5:1+ also on the said tint */
+  /* Slider: the input is 44px high for a finger; track and thumb are drawn inside */
+  --ds-slider-hit: 44px;
+  --ds-slider-track-height: 6px;
+  --ds-slider-thumb: 20px;
+  --ds-slider-mark-height: 14px; /* the default's mark, taller than the track */
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;
@@ -208,6 +213,11 @@
   --ds-color-tab-hover-text: var(--ds-color-text-secondary);
   --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
   --ds-color-tab-selected-bg: var(--ds-color-bg-active);
+  --ds-color-slider-fill: var(--ds-color-accent);
+  --ds-color-slider-track: var(--ds-color-text-subtle); /* darker than the switch's grey */
+  --ds-color-slider-thumb: var(--ds-color-accent);
+  --ds-color-slider-thumb-ring: var(--ds-color-bg);
+  --ds-color-slider-mark: var(--ds-color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
