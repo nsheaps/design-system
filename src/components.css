@@ -130,6 +130,11 @@
   color: var(--ds-color-text-muted);
   background: var(--ds-color-bg-icon-hover);
 }
+/* Keep the box when pointed at: same weight as .ds-btn--icon:hover, and after it */
+.ds-btn--icon-boxed:hover:not(:disabled, [aria-disabled='true']) {
+  color: var(--ds-color-text);
+  background: var(--ds-color-bg);
+}
 
 /* ---------- Call controls (new, not from Cept) ----------
  * Sizes and colours come from the --ds-control-*, --ds-talk-* and --ds-color-call/hangup
