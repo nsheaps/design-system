@@ -12,6 +12,9 @@
  *     #1c8f3f is only 3.8:1, too weak for 15px text).
  *   - "working" has its own blue (--ds-color-state-working), since the main colour is green.
  *   - Text fields keep a border in the quiet colour (not part of this file).
+ *
+ * Not covered yet: the small buttons (Copy, Send, Tasks); ghost and danger buttons still
+ * change colour on hover; tabs still move to a top row below 640px wide.
  */
 
 [data-ds-look='call'] {
@@ -53,6 +56,9 @@
   /* Switch (push to talk, settings) */
   --ds-color-switch-off: light-dark(#7c8985, #5f6e69);
   --ds-color-switch-on: #1f8f63;
+  --ds-switch-width: 51px;
+  --ds-switch-height: 31px;
+  --ds-switch-thumb: 27px;
 
   /* Unmute and Hold to talk while held: text colour on page colour */
   --ds-color-inverted-bg: light-dark(#17211e, #e8eeec);
@@ -65,11 +71,11 @@
   --ds-color-state-idle: light-dark(#5a6864, #9caba6);
   --ds-color-ring-talking: light-dark(#1c8f3f, #58d17c);
   --ds-color-ring-waiting: light-dark(#a36a00, #f0b84a);
+  --ds-color-ring-track: light-dark(#c5cecb, #35413d); /* joining */
 
   /* Type: page font 17px, small buttons and state words 15px */
   --ds-text-sm: 0.9375rem; /* 15px */
   --ds-text-base: 1.0625rem; /* 17px */
-  --ds-text-md: 1.25rem; /* 20px dialog title */
   --ds-control-font-size: 1.0625rem;
 
   /* Large controls: 52px high, corners 12px, semibold, 20px at the sides */
@@ -80,8 +86,19 @@
   --ds-talk-height: 96px;
   --ds-talk-font-size: 1.25rem; /* 20px */
   --ds-icon-btn-size: 44px;
+  --ds-icon-btn-radius: 12px;
   --ds-opacity-disabled: 0.5;
   --ds-radius-panel: 12px;
+
+  /* Tabs (settings window): 44px, corners 12, semibold; chosen = box + line, no hover colour */
+  --ds-tab-min-height: 44px;
+  --ds-tab-radius: 12px;
+  --ds-tab-weight: 600;
+  --ds-tab-selected-weight: 600;
+  --ds-color-tab-hover-text: light-dark(#5a6864, #9caba6);
+  --ds-color-tab-hover-bg: transparent;
+  --ds-color-tab-selected-bg: light-dark(#ffffff, #1a2320);
+  --ds-color-tab-selected-border: light-dark(#b9c4c0, #46534f);
 }
 
 /* Windows 520px high or lower: the old controls were 44px */

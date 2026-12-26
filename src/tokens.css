@@ -152,6 +152,14 @@
   /* Rings around a participant (3:1 is enough for a ring, not for text) */
   --ds-color-ring-talking: light-dark(#15803d, #4ade80);
   --ds-color-ring-waiting: light-dark(#d97706, #fbbf24);
+  --ds-color-ring-track: light-dark(#e5e7eb, #404040); /* second colour of a turning ring */
+  /* Sliding switch */
+  --ds-switch-width: 36px;
+  --ds-switch-height: 20px;
+  --ds-switch-thumb: 16px;
+  /* Tabs */
+  --ds-tab-min-height: 0;
+  --ds-color-tab-selected-border: transparent;
   /* Focus ring */
   --ds-focus-width: 2px;
   --ds-focus-offset: 2px;
@@ -179,6 +187,13 @@
   --ds-color-state-idle: var(--ds-color-text-muted); /* idle, muted */
   --ds-control-font-size: var(--ds-text-base);
   --ds-talk-font-size: var(--ds-text-lg);
+  --ds-icon-btn-radius: var(--ds-radius-sm);
+  --ds-tab-radius: var(--ds-radius-sm);
+  --ds-tab-weight: var(--ds-weight-normal);
+  --ds-tab-selected-weight: var(--ds-weight-medium);
+  --ds-color-tab-hover-text: var(--ds-color-text-secondary);
+  --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
+  --ds-color-tab-selected-bg: var(--ds-color-bg-active);
 }
 
 @media (prefers-reduced-motion: reduce) {

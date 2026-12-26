@@ -224,4 +224,25 @@ describe('looks/call.css', () => {
     );
     expect(single.map(([, n]) => n)).toEqual(['--ds-color-switch-on']);
   });
+  it('has the old page values for the key colours (wish 227)', () => {
+    const value = (name: string) =>
+      new RegExp(`${name}:\\s*([^;]+);`).exec(look)?.[1]?.replace(/\s+/g, ' ').trim();
+    expect({
+      page: value('--ds-color-bg-page'),
+      text: value('--ds-color-text'),
+      accent: value('--ds-color-accent'),
+      hangup: value('--ds-color-hangup'),
+      focus: value('--ds-color-focus'),
+      talking: value('--ds-color-state-talking'),
+      working: value('--ds-color-state-working'),
+    }).toEqual({
+      page: 'light-dark(#f3f5f4, #111816)',
+      text: 'light-dark(#17211e, #e8eeec)',
+      accent: 'light-dark(#0b6b50, #5fd0ab)',
+      hangup: 'light-dark(#b3261e, #ff8f85)',
+      focus: 'light-dark(#3559c7, #92acff)',
+      talking: 'light-dark(#0b6b30, #58d17c)',
+      working: 'light-dark(#3559c7, #92acff)',
+    });
+  });
 });
