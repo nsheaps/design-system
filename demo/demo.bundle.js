@@ -281,7 +281,7 @@
     }
     const onTriggerClick = () => isOpen() ? close() : open();
     const onTriggerKey = (e) => {
-      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+      if (e.key === "ArrowDown") {
         e.preventDefault();
         open("first");
       } else if (e.key === "ArrowUp") {
@@ -290,6 +290,8 @@
       }
     };
     const activate = (item) => {
+      if (!isOpen())
+        return;
       if (item.getAttribute("aria-disabled") === "true")
         return;
       close();

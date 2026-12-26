@@ -1,6 +1,6 @@
 /**
  * Menu button. From Cept packages/ui/src/components/app-menu/ (.cept-app-menu*).
- * WAI-ARIA menu button pattern: Enter/Space/ArrowDown open and focus the first item,
+ * WAI-ARIA menu button pattern: Enter/Space (native click)/ArrowDown open and focus the first item,
  * ArrowUp opens on the last, arrows/Home/End move, Escape closes and returns focus,
  * Tab or a click outside closes.
  *
@@ -74,7 +74,9 @@ export function bindMenu(
 
   const onTriggerClick = (): void => (isOpen() ? close() : open());
   const onTriggerKey = (e: KeyboardEvent): void => {
-    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+    // Enter/Space reach onTriggerClick as a native button click, so they are not handled
+    // here (handling them too would open then close the menu in Firefox).
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
       open('first');
     } else if (e.key === 'ArrowUp') {
@@ -84,6 +86,7 @@ export function bindMenu(
   };
 
   const activate = (item: HTMLElement): void => {
+    if (!isOpen()) return; // Space fires keydown and click; act once
     if (item.getAttribute('aria-disabled') === 'true') return;
     close();
     options.onSelect?.(item);

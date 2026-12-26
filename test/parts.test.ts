@@ -120,6 +120,14 @@ describe('menu', () => {
     expect(document.activeElement).toBe(items[0]);
   });
 
+  it('Space on an item chooses it once even when a click follows', () => {
+    trigger.click();
+    const first = menu.querySelector<HTMLElement>('[role="menuitem"]')!;
+    key(first, ' ');
+    first.click();
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
   it('opens with ArrowUp on the last item', () => {
     key(trigger, 'ArrowUp');
     expect(document.activeElement?.textContent).toBe('Three');
