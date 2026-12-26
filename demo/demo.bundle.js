@@ -138,6 +138,75 @@
   --ds-z-dialog: 200;
   --ds-z-toast: 10000;
   --ds-z-update-toast: 9999;
+
+  /* ---------- Call page (new, not from Cept) ----------
+   * Defaults keep the look above; src/looks/call.css sets the old call page's values. */
+  --ds-color-call: #15803d; /* main action: Call, Hold to talk (white text 5:1) */
+  --ds-color-call-hover: #166534;
+  --ds-color-on-call: #ffffff;
+  --ds-color-hangup: #dc2626;
+  --ds-color-hangup-hover: #b91c1c;
+  --ds-color-on-hangup: #ffffff;
+  /* State words under a participant (15px text: 4.5:1 on page and box) */
+  --ds-color-state-talking: light-dark(#15803d, #4ade80);
+  --ds-color-state-working: light-dark(#1d4ed8, #60a5fa);
+  --ds-color-state-waiting: light-dark(#a15c00, #fbbf24); /* compacting, joining, waiting */
+  /* Rings around a participant (3:1 is enough for a ring, not for text) */
+  --ds-color-ring-talking: light-dark(#15803d, #4ade80);
+  --ds-color-ring-waiting: light-dark(#d97706, #fbbf24);
+  --ds-color-ring-track: light-dark(#e5e7eb, #404040); /* second colour of a turning ring */
+  /* Sliding switch */
+  --ds-switch-width: 36px;
+  --ds-switch-height: 20px;
+  --ds-switch-thumb: 16px;
+  /* Slider: the input is 44px high for a finger; track and thumb are drawn inside */
+  --ds-slider-hit: 44px;
+  --ds-slider-track-height: 6px;
+  --ds-slider-thumb: 20px;
+  --ds-slider-mark-height: 14px; /* the default's mark, taller than the track */
+  /* Tabs */
+  --ds-tab-min-height: 0;
+  --ds-color-tab-selected-border: transparent;
+  /* Focus ring */
+  --ds-focus-width: 2px;
+  --ds-focus-offset: 2px;
+  /* Large call controls: Call, Hang up, Mute, Play sound */
+  --ds-control-height: 44px;
+  --ds-control-radius: var(--ds-radius-full);
+  --ds-control-padding-x: var(--ds-space-4);
+  --ds-control-weight: var(--ds-weight-medium);
+  --ds-talk-height: 64px; /* Hold to talk */
+  --ds-icon-btn-size: 28px; /* close, menu trigger */
+  --ds-opacity-disabled: 0.45;
+  --ds-radius-panel: var(--ds-radius-xl); /* framed box, e.g. the chat */
+}
+
+/*
+ * Tokens made from other tokens. They are declared again on every look, because a
+ * var() inside a custom property is resolved where it is declared: declared only on
+ * :root, they would keep the default values inside [data-ds-look].
+ */
+:root,
+[data-ds-look] {
+  --ds-color-switch-on: var(--ds-color-accent);
+  --ds-color-inverted-bg: var(--ds-color-text); /* Unmute, Hold to talk while held */
+  --ds-color-inverted-text: var(--ds-color-bg-page);
+  --ds-color-state-idle: var(--ds-color-text-muted); /* idle, muted */
+  --ds-control-font-size: var(--ds-text-base);
+  --ds-talk-font-size: var(--ds-text-lg);
+  --ds-icon-btn-radius: var(--ds-radius-sm);
+  --ds-radius-dialog: var(--ds-radius-xl); /* corners of a window */
+  --ds-tab-radius: var(--ds-radius-sm);
+  --ds-tab-weight: var(--ds-weight-normal);
+  --ds-tab-selected-weight: var(--ds-weight-medium);
+  --ds-color-tab-hover-text: var(--ds-color-text-secondary);
+  --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
+  --ds-color-tab-selected-bg: var(--ds-color-bg-active);
+  --ds-color-slider-fill: var(--ds-color-accent);
+  --ds-color-slider-track: var(--ds-color-text-subtle); /* darker than the switch's grey */
+  --ds-color-slider-thumb: var(--ds-color-accent);
+  --ds-color-slider-thumb-ring: var(--ds-color-bg);
+  --ds-color-slider-mark: var(--ds-color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -538,6 +607,78 @@
     el.classList.toggle("dark", theme === "dark");
     el.classList.toggle("light", theme === "light");
   }
+  // src/js/slider.ts
+  function fraction(input, value) {
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 100);
+    return max === min ? 0 : Math.min(1, Math.max(0, (value - min) / (max - min)));
+  }
+  function snap(input, value) {
+    const probe = input.cloneNode();
+    probe.value = String(value);
+    return Number(probe.value);
+  }
+  function bindSlider(root, options = {}) {
+    const input = root.querySelector('input[type="range"]');
+    if (!input)
+      throw new Error('bindSlider: no <input type="range"> inside');
+    const output = root.querySelector(".ds-slider-value");
+    const reset = root.querySelector(".ds-slider-reset");
+    const format = options.format ?? ((v) => String(v));
+    const valueText = options.valueText ?? format;
+    const dataDefault = root.dataset.default;
+    const wanted = options.defaultValue ?? (dataDefault !== undefined ? Number(dataDefault) : undefined);
+    const def = wanted === undefined ? undefined : snap(input, wanted);
+    output?.setAttribute("aria-live", "off");
+    if (def !== undefined)
+      root.style.setProperty("--ds-slider-default", String(fraction(input, def)));
+    else
+      root.classList.add("ds-slider--no-default");
+    const render = () => {
+      const v = Number(input.value);
+      root.style.setProperty("--ds-slider-pos", String(fraction(input, v)));
+      if (output)
+        output.textContent = format(v);
+      input.setAttribute("aria-valuetext", valueText(v) + (v === def ? ", default" : ""));
+      const changed = def !== undefined && v !== def;
+      root.toggleAttribute("data-changed", changed);
+      if (reset)
+        reset.hidden = !changed || input.disabled;
+    };
+    const onInput = () => {
+      render();
+      options.onInput?.(Number(input.value));
+    };
+    const onChange = () => {
+      render();
+      options.onChange?.(Number(input.value));
+    };
+    const onReset = () => {
+      if (def === undefined)
+        return;
+      input.value = String(def);
+      render();
+      input.focus();
+      options.onInput?.(Number(input.value));
+      options.onChange?.(Number(input.value));
+    };
+    input.addEventListener("input", onInput);
+    input.addEventListener("change", onChange);
+    reset?.addEventListener("click", onReset);
+    render();
+    return {
+      value: () => Number(input.value),
+      set: (value) => {
+        input.value = String(value);
+        render();
+      },
+      destroy: () => {
+        input.removeEventListener("input", onInput);
+        input.removeEventListener("change", onChange);
+        reset?.removeEventListener("click", onReset);
+      }
+    };
+  }
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
   function group(name) {
@@ -615,6 +756,15 @@
         });
     });
     panel.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast })));
+    const sliderFormats = {
+      speed: { format: (v) => `${v.toFixed(1)} ×`, valueText: (v) => `${v.toFixed(1)} times` },
+      steps: { format: (v) => `${v} of 5` },
+      seconds: { format: (v) => `${v.toFixed(1)} s`, valueText: (v) => `${v} seconds` }
+    };
+    panel.querySelectorAll("[data-demo-slider]").forEach((s) => bindSlider(s, {
+      ...sliderFormats[s.dataset.demoSlider ?? ""],
+      onChange: (v) => showToast(`Set to ${v}`, { type: "success" })
+    }));
     panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
   }
   function main() {

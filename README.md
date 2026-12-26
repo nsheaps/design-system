@@ -54,6 +54,8 @@ that match Cept, so the parts work without the look too.
 | Menu                                | `.ds-menu*`, `.ds-badge`, `bindMenu(trigger, menu)`                      | `packages/ui/src/components/app-menu/` (`app-menu-styles.css`)                                                                  |
 | Theme                               | `applyTheme()`                                                           | `settings/useTheme.ts`                                                                                                          |
 | Call controls, status text          | `.ds-btn--call`, `--hangup`, `--control`, `--talk`, `.ds-status`         | new, for the voice call page; `aria-pressed="true"` inverts `--control` (Unmute) and `--talk` (held)                            |
+| Slider                              | `.ds-slider*`, `bindSlider(root, { format, onInput, onChange })`         | new, for the call page's settings: native range input, value, end words, default mark, "Back to the default"                    |
+| Refused change                      | `.ds-setting-message--refused`                                           | new: one sentence under a setting ("Not changed: …"), with `role="status"`                                                      |
 | Framed box                          | `.ds-panel`                                                              | new, for the frame around the call page's chat                                                                                  |
 
 The values match Cept's computed styles (light and dark, including hover). The parts need
@@ -93,7 +95,15 @@ Deliberate differences from Cept:
 - **Toasts**: one `role=status` live region, created up front by `initToasts()`, moved into an
   open modal `<dialog>` so it stays on top and usable; errors are
   `role=alert`; each has a labelled dismiss button; auto-dismiss pauses on hover and focus.
-- Focus ring on every control (`:focus-visible`), `forced-colors` support for the switch.
+- **Slider**: a native `<input type="range">` with a `<label>`, so arrows, Page Up/Down,
+  Home/End, touch and the slider role come from the browser. `bindSlider` keeps the visible
+  `<output>` and `aria-valuetext` in step (give `valueText` for words a screen reader says,
+  e.g. "1.2 times"). Point `aria-describedby` at the end words and the note. `onInput` fires
+  while dragging and `onChange` once on letting go. "Back to the default" shows only while
+  the value differs, and after a click the focus goes back to the slider. A changed value is
+  bold, so it doesn't depend on colour. The input is 44px high for a finger, and sideways
+  drags don't scroll the page.
+- Focus ring on every control (`:focus-visible`), `forced-colors` support for the switch and slider.
 
 ## Use from a plain HTML + TypeScript page
 
