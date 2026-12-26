@@ -138,6 +138,65 @@
   --ds-z-dialog: 200;
   --ds-z-toast: 10000;
   --ds-z-update-toast: 9999;
+
+  /* ---------- Call page (new, not from Cept) ----------
+   * Defaults keep the look above; src/looks/call.css sets the old call page's values. */
+  --ds-color-call: #15803d; /* main action: Call, Hold to talk (white text 5:1) */
+  --ds-color-call-hover: #166534;
+  --ds-color-on-call: #ffffff;
+  --ds-color-hangup: #dc2626;
+  --ds-color-hangup-hover: #b91c1c;
+  --ds-color-on-hangup: #ffffff;
+  /* State words under a participant (15px text: 4.5:1 on page and box) */
+  --ds-color-state-talking: light-dark(#15803d, #4ade80);
+  --ds-color-state-working: light-dark(#1d4ed8, #60a5fa);
+  --ds-color-state-waiting: light-dark(#a15c00, #fbbf24); /* compacting, joining, waiting */
+  /* Rings around a participant (3:1 is enough for a ring, not for text) */
+  --ds-color-ring-talking: light-dark(#15803d, #4ade80);
+  --ds-color-ring-waiting: light-dark(#d97706, #fbbf24);
+  --ds-color-ring-track: light-dark(#e5e7eb, #404040); /* second colour of a turning ring */
+  /* Sliding switch */
+  --ds-switch-width: 36px;
+  --ds-switch-height: 20px;
+  --ds-switch-thumb: 16px;
+  /* Tabs */
+  --ds-tab-min-height: 0;
+  --ds-color-tab-selected-border: transparent;
+  /* Focus ring */
+  --ds-focus-width: 2px;
+  --ds-focus-offset: 2px;
+  /* Large call controls: Call, Hang up, Mute, Play sound */
+  --ds-control-height: 44px;
+  --ds-control-radius: var(--ds-radius-full);
+  --ds-control-padding-x: var(--ds-space-4);
+  --ds-control-weight: var(--ds-weight-medium);
+  --ds-talk-height: 64px; /* Hold to talk */
+  --ds-icon-btn-size: 28px; /* close, menu trigger */
+  --ds-opacity-disabled: 0.45;
+  --ds-radius-panel: var(--ds-radius-xl); /* framed box, e.g. the chat */
+}
+
+/*
+ * Tokens made from other tokens. They are declared again on every look, because a
+ * var() inside a custom property is resolved where it is declared: declared only on
+ * :root, they would keep the default values inside [data-ds-look].
+ */
+:root,
+[data-ds-look] {
+  --ds-color-switch-on: var(--ds-color-accent);
+  --ds-color-inverted-bg: var(--ds-color-text); /* Unmute, Hold to talk while held */
+  --ds-color-inverted-text: var(--ds-color-bg-page);
+  --ds-color-state-idle: var(--ds-color-text-muted); /* idle, muted */
+  --ds-control-font-size: var(--ds-text-base);
+  --ds-talk-font-size: var(--ds-text-lg);
+  --ds-icon-btn-radius: var(--ds-radius-sm);
+  --ds-radius-dialog: var(--ds-radius-xl); /* corners of a window */
+  --ds-tab-radius: var(--ds-radius-sm);
+  --ds-tab-weight: var(--ds-weight-normal);
+  --ds-tab-selected-weight: var(--ds-weight-medium);
+  --ds-color-tab-hover-text: var(--ds-color-text-secondary);
+  --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
+  --ds-color-tab-selected-bg: var(--ds-color-bg-active);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -219,6 +278,8 @@
         select(i);
     };
     const onKeyDown = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey)
+        return;
       const current = tabs.indexOf(document.activeElement);
       if (current < 0)
         return;
@@ -300,6 +361,8 @@
     }
     const onTriggerClick = () => isOpen() ? close() : open();
     const onTriggerKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey)
+        return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
         open("first");
@@ -317,6 +380,8 @@
       options.onSelect?.(item);
     };
     const onMenuKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey)
+        return;
       const list = items();
       const i = list.indexOf(document.activeElement);
       switch (e.key) {

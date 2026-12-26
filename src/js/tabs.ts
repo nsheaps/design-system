@@ -54,6 +54,7 @@ export function bindTabs(tablist: HTMLElement, options: TabsOptions = {}): TabsH
     if (i >= 0) select(i);
   };
   const onKeyDown = (e: KeyboardEvent): void => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return; // Alt/Cmd+Left etc. belong to the browser
     const current = tabs.indexOf(document.activeElement as HTMLElement);
     if (current < 0) return;
     let next = -1;
