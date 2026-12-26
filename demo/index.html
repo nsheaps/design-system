@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nsheaps design system</title>
+    <link rel="stylesheet" href="../src/tokens.css" />
+    <link rel="stylesheet" href="../src/components.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script defer src="demo.bundle.js"></script>
+  </head>
+  <body class="ds">
+    <header class="demo-header">
+      <h1 class="demo-title">nsheaps design system</h1>
+      <p class="ds-status">taken from cept · light and dark side by side</p>
+      <div class="demo-header-actions" role="group" aria-label="Page theme">
+        <button type="button" class="ds-btn" data-theme-set="system">System</button>
+        <button type="button" class="ds-btn" data-theme-set="light">Light</button>
+        <button type="button" class="ds-btn" data-theme-set="dark">Dark</button>
+        <button type="button" class="ds-btn ds-btn--primary" id="open-settings">
+          Open settings
+        </button>
+      </div>
+    </header>
+
+    <main class="demo-columns">
+      <section class="demo-panel ds light" aria-label="Light theme" data-panel="light"></section>
+      <section class="demo-panel ds dark" aria-label="Dark theme" data-panel="dark"></section>
+    </main>
+
+    <!-- Cloned into each panel by demo.ts; "X-" in ids is replaced per panel. -->
+    <template id="parts">
+      <h2 class="demo-h2">Colour</h2>
+      <div class="demo-grid" data-tokens="color"></div>
+      <h2 class="demo-h2">Spacing</h2>
+      <div class="demo-list" data-tokens="space"></div>
+      <h2 class="demo-h2">Type</h2>
+      <div class="demo-list" data-tokens="type"></div>
+      <h2 class="demo-h2">Radius and shadow</h2>
+      <div class="demo-grid" data-tokens="shape"></div>
+      <h2 class="demo-h2">Motion and layers</h2>
+      <div class="demo-list" data-tokens="other"></div>
+
+      <h2 class="demo-h2">Buttons</h2>
+      <div class="demo-row">
+        <button type="button" class="ds-btn">Secondary</button>
+        <button type="button" class="ds-btn ds-btn--primary">Primary</button>
+        <button type="button" class="ds-btn ds-btn--ghost">Ghost</button>
+        <button type="button" class="ds-btn ds-btn--danger">Delete</button>
+        <button type="button" class="ds-btn" disabled>Disabled</button>
+        <button type="button" class="ds-btn ds-btn--icon" aria-label="Close">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      </div>
+      <div class="demo-row">
+        <button type="button" class="ds-btn ds-btn--call">Call</button>
+        <button type="button" class="ds-btn ds-btn--hangup">Hang up</button>
+        <span class="ds-status">Connecting…</span>
+      </div>
+
+      <h2 class="demo-h2">Sliding switch</h2>
+      <div class="ds-setting-row">
+        <div class="ds-setting-label">
+          <span class="ds-setting-name" id="X-sw1-name">Auto-save</span>
+          <span class="ds-setting-desc" id="X-sw1-desc">Save changes as you type</span>
+        </div>
+        <button
+          type="button"
+          class="ds-switch"
+          role="switch"
+          aria-checked="true"
+          aria-labelledby="X-sw1-name"
+          aria-describedby="X-sw1-desc"
+        >
+          <span class="ds-switch-thumb"></span>
+        </button>
+      </div>
+      <div class="ds-setting-row">
+        <div class="ds-setting-label">
+          <span class="ds-setting-name" id="X-sw2-name">Show demo content</span>
+        </div>
+        <button
+          type="button"
+          class="ds-switch"
+          role="switch"
+          aria-checked="false"
+          aria-labelledby="X-sw2-name"
+        >
+          <span class="ds-switch-thumb"></span>
+        </button>
+      </div>
+
+      <h2 class="demo-h2">Menu</h2>
+      <div class="ds-menu-wrapper">
+        <button type="button" class="ds-btn" data-menu-trigger aria-controls="X-menu">
+          Menu ▾
+        </button>
+        <div class="ds-menu" id="X-menu" role="menu" aria-label="App" hidden>
+          <button type="button" class="ds-menu-item" role="menuitem">Settings</button>
+          <button type="button" class="ds-menu-item" role="menuitem">About</button>
+          <button type="button" class="ds-menu-item" role="menuitem" aria-disabled="true">
+            Sync <span class="ds-badge">Soon</span>
+          </button>
+          <div class="ds-menu-divider" role="separator"></div>
+          <button type="button" class="ds-menu-item ds-menu-item--danger" role="menuitem">
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <h2 class="demo-h2">Toasts</h2>
+      <div class="demo-static-toasts">
+        <div class="ds-toast ds-toast--info">
+          <span class="ds-toast-text">Info: space synced</span>
+        </div>
+        <div class="ds-toast ds-toast--success">
+          <span class="ds-toast-text">Success: saved</span>
+        </div>
+        <div class="ds-toast ds-toast--warning">
+          <span class="ds-toast-text">Warning: offline</span>
+        </div>
+        <div class="ds-toast ds-toast--error">
+          <span class="ds-toast-text">Error: push failed</span>
+        </div>
+        <div class="ds-update-toast is-shown demo-static-update">
+          <span>App updated to v1.2.3</span>
+        </div>
+      </div>
+      <div class="demo-row">
+        <button type="button" class="ds-btn" data-toast="info">Show info toast</button>
+        <button type="button" class="ds-btn" data-toast="error">Show error toast</button>
+        <button type="button" class="ds-btn" data-update-toast>Show update toast</button>
+      </div>
+
+      <h2 class="demo-h2">Settings window</h2>
+      <div class="ds-dialog demo-static-dialog" role="group" aria-labelledby="X-dlg-title">
+        <div class="ds-dialog-header">
+          <h3 class="ds-dialog-title" id="X-dlg-title">Settings</h3>
+          <span class="ds-dialog-saved">✓ Saved</span>
+          <button
+            type="button"
+            class="ds-btn ds-btn--icon ds-dialog-close"
+            aria-label="Close settings"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+        <div class="ds-settings-body">
+          <div
+            class="ds-tabs"
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label="Settings sections"
+          >
+            <button
+              type="button"
+              class="ds-tab"
+              role="tab"
+              id="X-tab-general"
+              aria-controls="X-panel-general"
+            >
+              General
+            </button>
+            <button
+              type="button"
+              class="ds-tab"
+              role="tab"
+              id="X-tab-audio"
+              aria-controls="X-panel-audio"
+            >
+              Audio
+            </button>
+            <button
+              type="button"
+              class="ds-tab"
+              role="tab"
+              id="X-tab-about"
+              aria-controls="X-panel-about"
+            >
+              About
+            </button>
+          </div>
+          <div
+            class="ds-tab-panel"
+            role="tabpanel"
+            id="X-panel-general"
+            aria-labelledby="X-tab-general"
+          >
+            <h4 class="ds-section-title">Appearance</h4>
+            <p>Theme follows the system unless forced.</p>
+          </div>
+          <div
+            class="ds-tab-panel"
+            role="tabpanel"
+            id="X-panel-audio"
+            aria-labelledby="X-tab-audio"
+            hidden
+          >
+            <h4 class="ds-section-title">Audio</h4>
+            <p>Microphone settings.</p>
+          </div>
+          <div
+            class="ds-tab-panel"
+            role="tabpanel"
+            id="X-panel-about"
+            aria-labelledby="X-tab-about"
+            hidden
+          >
+            <h4 class="ds-section-title">About</h4>
+            <p>Version 0.1.0</p>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- The real, modal settings window (follows the page theme). -->
+    <dialog class="ds-dialog" id="settings" aria-labelledby="settings-title">
+      <div class="ds-dialog-header">
+        <h2 class="ds-dialog-title" id="settings-title">Settings</h2>
+        <button
+          type="button"
+          class="ds-btn ds-btn--icon ds-dialog-close"
+          data-ds-close
+          aria-label="Close settings"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      </div>
+      <div class="ds-settings-body">
+        <div
+          class="ds-tabs"
+          role="tablist"
+          aria-orientation="vertical"
+          aria-label="Settings sections"
+        >
+          <button
+            type="button"
+            class="ds-tab"
+            role="tab"
+            id="m-tab-general"
+            aria-controls="m-panel-general"
+          >
+            General
+          </button>
+          <button
+            type="button"
+            class="ds-tab"
+            role="tab"
+            id="m-tab-about"
+            aria-controls="m-panel-about"
+          >
+            About
+          </button>
+        </div>
+        <div
+          class="ds-tab-panel"
+          role="tabpanel"
+          id="m-panel-general"
+          aria-labelledby="m-tab-general"
+        >
+          <h3 class="ds-section-title">Editor</h3>
+          <div class="ds-setting-row">
+            <div class="ds-setting-label">
+              <span class="ds-setting-name" id="m-sw-name">Auto-save</span>
+              <span class="ds-setting-desc">Save changes as you type</span>
+            </div>
+            <button
+              type="button"
+              class="ds-switch"
+              role="switch"
+              aria-checked="true"
+              aria-labelledby="m-sw-name"
+            >
+              <span class="ds-switch-thumb"></span>
+            </button>
+          </div>
+          <hr class="ds-divider" />
+          <button type="button" class="ds-btn ds-btn--danger">Reset settings</button>
+        </div>
+        <div
+          class="ds-tab-panel"
+          role="tabpanel"
+          id="m-panel-about"
+          aria-labelledby="m-tab-about"
+          hidden
+        >
+          <p>nsheaps design system, taken from Cept.</p>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

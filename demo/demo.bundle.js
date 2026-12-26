@@ -1,0 +1,594 @@
+(() => {
+  // src/tokens.css
+  var tokens_default = `/*
+ * nsheaps design tokens, taken from Cept (https://github.com/nsheaps/cept, MIT).
+ * Values come from packages/ui/src/components/{settings,app-menu,shared,sidebar}/*.css,
+ * where Cept hard-codes them per component with a \`.dark\` override.
+ *
+ * Theme: every colour uses light-dark(), so one declaration covers both themes.
+ *   - default: follows the OS (prefers-color-scheme)
+ *   - force:   class "dark" / "light" (Cept's convention) or data-theme="dark|light"
+ *              on <html> or on any element (themes can be nested, e.g. a demo panel).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- Colour: surfaces ---------- */
+  --ds-color-bg: light-dark(#ffffff, #1e1e1e); /* dialog, page */
+  --ds-color-bg-subtle: light-dark(#fbfbfa, #1e1e1e); /* sidebar */
+  --ds-color-bg-raised: light-dark(#ffffff, #262626); /* menu, popover */
+  --ds-color-bg-muted: light-dark(#f3f4f6, #333333); /* secondary button, badge */
+  --ds-color-bg-muted-hover: light-dark(#e5e7eb, #404040);
+  --ds-color-bg-hover: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
+  --ds-color-bg-active: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.1));
+  --ds-color-overlay: rgba(0, 0, 0, 0.4);
+
+  /* ---------- Colour: text ---------- */
+  --ds-color-text: light-dark(#111827, #e5e5e5); /* headings, names */
+  --ds-color-text-secondary: light-dark(#374151, #d4d4d8); /* menu items, buttons */
+  --ds-color-text-muted: light-dark(#6b7280, #a1a1aa); /* tabs, body copy */
+  --ds-color-text-subtle: light-dark(#9ca3af, #71717a); /* descriptions, section titles */
+
+  /* ---------- Colour: lines ---------- */
+  --ds-color-border: light-dark(#e5e7eb, #333333);
+  --ds-color-border-strong: light-dark(#e5e7eb, #404040); /* menu, button borders */
+
+  /* ---------- Colour: accent + status ---------- */
+  --ds-color-accent: #3b82f6; /* switch on (same in both themes in Cept) */
+  --ds-color-accent-hover: #2563eb;
+  --ds-color-on-accent: #ffffff;
+  --ds-color-focus: #2563eb;
+  --ds-color-switch-off: light-dark(#d1d5db, #525252);
+  --ds-color-switch-thumb: #ffffff;
+
+  --ds-color-danger: light-dark(#dc2626, #ef4444);
+  --ds-color-danger-hover-bg: light-dark(#fef2f2, rgba(239, 68, 68, 0.1));
+  --ds-color-danger-border: light-dark(#fecaca, rgba(239, 68, 68, 0.3));
+  --ds-color-success: #16a34a; /* "Saved" indicator */
+  --ds-color-success-strong: light-dark(#16a34a, #22c55e);
+
+  /* Toast status colours (Cept shared/toast-styles.css) */
+  --ds-color-info-bg: light-dark(#eff6ff, #1e293b);
+  --ds-color-info-border: light-dark(#bfdbfe, #334155);
+  --ds-color-info-text: light-dark(#1e40af, #93c5fd);
+  --ds-color-success-bg: light-dark(#f0fdf4, #14291e);
+  --ds-color-success-border: light-dark(#bbf7d0, #22543d);
+  --ds-color-success-text: light-dark(#166534, #86efac);
+  --ds-color-warning-bg: light-dark(#fffbeb, #2b2111);
+  --ds-color-warning-border: light-dark(#fde68a, #5c4313);
+  --ds-color-warning-text: light-dark(#92400e, #fcd34d);
+  --ds-color-error-bg: light-dark(#fef2f2, #2d1515);
+  --ds-color-error-border: light-dark(#fecaca, #4c1d1d);
+  --ds-color-error-text: light-dark(#991b1b, #fca5a5);
+
+  /* Update toast (Cept web/UpdateToast.tsx): dark pill in both themes */
+  --ds-color-inverse-bg: #1a1a2e;
+  --ds-color-inverse-text: #e0e0e0;
+  --ds-color-inverse-muted: #888888;
+
+  /* ---------- Spacing (rem; Cept uses 0.125rem steps) ---------- */
+  --ds-space-0: 0;
+  --ds-space-px: 2px;
+  --ds-space-1: 0.25rem; /* 4px */
+  --ds-space-1-5: 0.375rem; /* 6px */
+  --ds-space-2: 0.5rem; /* 8px */
+  --ds-space-2-5: 0.625rem; /* 10px */
+  --ds-space-3: 0.75rem; /* 12px */
+  --ds-space-4: 1rem; /* 16px */
+  --ds-space-5: 1.25rem; /* 20px */
+  --ds-space-6: 1.5rem; /* 24px */
+  --ds-space-8: 2rem; /* 32px */
+
+  /* ---------- Type ---------- */
+  --ds-font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ds-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  --ds-text-2xs: 0.625rem; /* 10px badge */
+  --ds-text-xs: 0.75rem; /* 12px descriptions, section titles */
+  --ds-text-sm: 0.8125rem; /* 13px buttons, tabs, menu items, toast */
+  --ds-text-base: 0.875rem; /* 14px setting names, body */
+  --ds-text-md: 1rem; /* 16px dialog title */
+  --ds-text-lg: 1.25rem; /* 20px */
+  --ds-weight-normal: 400;
+  --ds-weight-medium: 500;
+  --ds-weight-semibold: 600;
+  --ds-weight-bold: 700;
+  --ds-leading-tight: 1.25;
+  --ds-leading-normal: 1.4;
+  --ds-tracking-caps: 0.05em; /* uppercase section titles + badges */
+
+  /* ---------- Radius ---------- */
+  --ds-radius-sm: 4px; /* buttons, tabs, menu items */
+  --ds-radius-md: 6px; /* menu */
+  --ds-radius-lg: 8px; /* toast */
+  --ds-radius-xl: 10px; /* dialog */
+  --ds-radius-full: 9999px;
+
+  /* ---------- Shadow ---------- */
+  --ds-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.15); /* switch thumb */
+  --ds-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.12); /* toast */
+  --ds-shadow-md: light-dark(
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    0 4px 16px rgba(0, 0, 0, 0.4)
+  ); /* menu */
+  --ds-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2); /* dialog */
+  --ds-shadow-inverse: 0 4px 12px rgba(0, 0, 0, 0.3); /* update toast */
+
+  /* ---------- Motion ---------- */
+  --ds-duration-fast: 0.12s; /* tab hover */
+  --ds-duration-base: 0.15s; /* button hover */
+  --ds-duration-slow: 0.2s; /* switch, toast in */
+  --ds-duration-slower: 0.3s; /* update toast in/out */
+  --ds-ease-out: ease-out;
+  --ds-ease: ease;
+
+  /* ---------- Layers ---------- */
+  --ds-z-menu: 100;
+  --ds-z-dialog: 200;
+  --ds-z-toast: 10000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-duration-fast: 0s;
+    --ds-duration-base: 0s;
+    --ds-duration-slow: 0s;
+    --ds-duration-slower: 0s;
+  }
+}
+
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+.light,
+[data-theme='light'] {
+  color-scheme: light;
+}
+`;
+
+  // src/js/switch.ts
+  function isSwitchOn(el) {
+    return el.getAttribute("aria-checked") === "true";
+  }
+  function setSwitch(el, checked) {
+    el.setAttribute("aria-checked", String(checked));
+  }
+  function bindSwitch(el, options = {}) {
+    if (!el.hasAttribute("role"))
+      el.setAttribute("role", "switch");
+    if (!el.hasAttribute("aria-checked"))
+      setSwitch(el, false);
+    const onClick = () => {
+      if (el.disabled)
+        return;
+      const next = !isSwitchOn(el);
+      setSwitch(el, next);
+      options.onChange?.(next);
+    };
+    el.addEventListener("click", onClick);
+    return () => el.removeEventListener("click", onClick);
+  }
+  // src/js/tabs.ts
+  var NEXT_KEYS = ["ArrowDown", "ArrowRight"];
+  var PREV_KEYS = ["ArrowUp", "ArrowLeft"];
+  function bindTabs(tablist, options = {}) {
+    tablist.setAttribute("role", "tablist");
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"], .ds-tab'));
+    const root = tablist.getRootNode();
+    const panelOf = (tab) => {
+      const id = tab.getAttribute("aria-controls");
+      return id ? root.getElementById(id) : null;
+    };
+    const select = (index, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        const panel = panelOf(tab);
+        if (panel) {
+          panel.setAttribute("role", "tabpanel");
+          panel.hidden = !on;
+          if (!panel.hasAttribute("tabindex"))
+            panel.tabIndex = 0;
+        }
+      });
+      if (focus)
+        tabs[index]?.focus();
+      const tab = tabs[index];
+      if (tab)
+        options.onChange?.(tab, index);
+    };
+    const onClick = (e) => {
+      const i = tabs.indexOf(e.target.closest('[role="tab"]'));
+      if (i >= 0)
+        select(i);
+    };
+    const onKeyDown = (e) => {
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0)
+        return;
+      let next = -1;
+      if (NEXT_KEYS.includes(e.key))
+        next = (current + 1) % tabs.length;
+      else if (PREV_KEYS.includes(e.key))
+        next = (current - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home")
+        next = 0;
+      else if (e.key === "End")
+        next = tabs.length - 1;
+      if (next < 0)
+        return;
+      e.preventDefault();
+      select(next, true);
+    };
+    tablist.addEventListener("click", onClick);
+    tablist.addEventListener("keydown", onKeyDown);
+    const initial = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+    select(initial >= 0 ? initial : 0);
+    return {
+      select,
+      destroy: () => {
+        tablist.removeEventListener("click", onClick);
+        tablist.removeEventListener("keydown", onKeyDown);
+      }
+    };
+  }
+  // src/js/menu.ts
+  function bindMenu(trigger, menu, options = {}) {
+    menu.setAttribute("role", "menu");
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-expanded", "false");
+    if (menu.id)
+      trigger.setAttribute("aria-controls", menu.id);
+    menu.hidden = true;
+    const items = () => Array.from(menu.querySelectorAll('[role="menuitem"], .ds-menu-item'));
+    const isOpen = () => !menu.hidden;
+    const focusAt = (i) => {
+      const list = items();
+      if (list.length === 0)
+        return;
+      const idx = (i + list.length) % list.length;
+      list.forEach((el, n) => el.tabIndex = n === idx ? 0 : -1);
+      list[idx]?.focus();
+    };
+    const open = (focus = "first") => {
+      items().forEach((el) => {
+        el.setAttribute("role", "menuitem");
+        el.tabIndex = -1;
+      });
+      menu.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      focusAt(focus === "first" ? 0 : items().length - 1);
+      document.addEventListener("pointerdown", onOutside, true);
+    };
+    const close = (returnFocus = true) => {
+      if (!isOpen())
+        return;
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      document.removeEventListener("pointerdown", onOutside, true);
+      if (returnFocus)
+        trigger.focus();
+    };
+    function onOutside(e) {
+      const t = e.target;
+      if (!menu.contains(t) && !trigger.contains(t))
+        close(false);
+    }
+    const onTriggerClick = () => isOpen() ? close() : open();
+    const onTriggerKey = (e) => {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open("first");
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        open("last");
+      }
+    };
+    const activate = (item) => {
+      if (item.getAttribute("aria-disabled") === "true")
+        return;
+      close();
+      options.onSelect?.(item);
+    };
+    const onMenuKey = (e) => {
+      const list = items();
+      const i = list.indexOf(document.activeElement);
+      switch (e.key) {
+        case "ArrowDown":
+          focusAt(i + 1);
+          break;
+        case "ArrowUp":
+          focusAt(i - 1);
+          break;
+        case "Home":
+          focusAt(0);
+          break;
+        case "End":
+          focusAt(list.length - 1);
+          break;
+        case "Escape":
+          close();
+          break;
+        case "Tab":
+          close(false);
+          return;
+        case "Enter":
+        case " ":
+          if (list[i])
+            activate(list[i]);
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+    };
+    const onMenuClick = (e) => {
+      const item = e.target.closest('[role="menuitem"]');
+      if (item)
+        activate(item);
+    };
+    trigger.addEventListener("click", onTriggerClick);
+    trigger.addEventListener("keydown", onTriggerKey);
+    menu.addEventListener("keydown", onMenuKey);
+    menu.addEventListener("click", onMenuClick);
+    return {
+      open,
+      close,
+      destroy: () => {
+        close(false);
+        trigger.removeEventListener("click", onTriggerClick);
+        trigger.removeEventListener("keydown", onTriggerKey);
+        menu.removeEventListener("keydown", onMenuKey);
+        menu.removeEventListener("click", onMenuClick);
+      }
+    };
+  }
+  // src/js/toast.ts
+  var regions = new WeakMap;
+  function getRegion(doc = document) {
+    const existing = regions.get(doc);
+    if (existing?.isConnected)
+      return existing;
+    const el = doc.createElement("div");
+    el.className = "ds-toast-region";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    el.setAttribute("aria-relevant", "additions");
+    doc.body.append(el);
+    regions.set(doc, el);
+    return el;
+  }
+  function initToasts(doc = document) {
+    getRegion(doc);
+  }
+  function closeIcon(doc) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = doc.createElementNS(ns, "svg");
+    svg.setAttribute("width", "12");
+    svg.setAttribute("height", "12");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("aria-hidden", "true");
+    const path = doc.createElementNS(ns, "path");
+    path.setAttribute("d", "M4 4l8 8M12 4l-8 8");
+    svg.append(path);
+    return svg;
+  }
+  function pausableTimer(el, ms, done) {
+    if (ms <= 0)
+      return () => {};
+    let remaining = ms;
+    let started = Date.now();
+    let id = setTimeout(done, remaining);
+    const pause = () => {
+      if (id === undefined)
+        return;
+      clearTimeout(id);
+      id = undefined;
+      remaining -= Date.now() - started;
+    };
+    const resume = () => {
+      if (id !== undefined || el.matches(":hover") || el.contains(document.activeElement))
+        return;
+      started = Date.now();
+      id = setTimeout(done, Math.max(remaining, 1000));
+    };
+    el.addEventListener("pointerenter", pause);
+    el.addEventListener("focusin", pause);
+    el.addEventListener("pointerleave", resume);
+    el.addEventListener("focusout", resume);
+    return () => clearTimeout(id);
+  }
+  function showToast(text, options = {}) {
+    const { type = "info", duration = 5000 } = options;
+    const doc = document;
+    const region = getRegion(doc);
+    const toast = doc.createElement("div");
+    toast.className = `ds-toast ds-toast--${type}`;
+    if (type === "error")
+      toast.setAttribute("role", "alert");
+    const span = doc.createElement("span");
+    span.className = "ds-toast-text";
+    span.textContent = text;
+    const close = doc.createElement("button");
+    close.type = "button";
+    close.className = "ds-toast-close";
+    close.setAttribute("aria-label", "Dismiss");
+    close.append(closeIcon(doc));
+    toast.append(span, close);
+    let stop = () => {};
+    const dismiss = () => {
+      stop();
+      toast.remove();
+    };
+    close.addEventListener("click", dismiss);
+    region.append(toast);
+    stop = pausableTimer(toast, duration, dismiss);
+    return dismiss;
+  }
+  function showUpdateToast(version, options = {}) {
+    const { duration = 6000, onDismiss } = options;
+    const doc = document;
+    const el = doc.createElement("div");
+    el.className = "ds-update-toast";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    const span = doc.createElement("span");
+    const close = doc.createElement("button");
+    close.type = "button";
+    close.className = "ds-toast-close";
+    close.setAttribute("aria-label", "Dismiss notification");
+    close.textContent = "×";
+    el.append(span, close);
+    doc.body.append(el);
+    requestAnimationFrame(() => {
+      span.textContent = options.text ?? `App updated to v${version}`;
+      el.classList.add("is-shown");
+    });
+    let stop = () => {};
+    let gone = false;
+    const dismiss = () => {
+      if (gone)
+        return;
+      gone = true;
+      stop();
+      el.classList.remove("is-shown");
+      const ms = parseFloat(getComputedStyle(el).transitionDuration) * 1000 || 0;
+      setTimeout(() => {
+        el.remove();
+        onDismiss?.();
+      }, ms);
+    };
+    close.addEventListener("click", dismiss);
+    stop = pausableTimer(el, duration, dismiss);
+    return dismiss;
+  }
+  // src/js/dialog.ts
+  function bindSettingsDialog(dialog, options = {}) {
+    const tablist = dialog.querySelector('.ds-tabs, [role="tablist"]');
+    const tabs = tablist ? bindTabs(tablist) : null;
+    const onClick = (e) => {
+      const target = e.target;
+      if (target === dialog || target.closest("[data-ds-close]"))
+        dialog.close();
+    };
+    const onClose = () => options.onClose?.();
+    dialog.addEventListener("click", onClick);
+    dialog.addEventListener("close", onClose);
+    return {
+      open: () => {
+        if (!dialog.open)
+          dialog.showModal();
+      },
+      close: () => dialog.close(),
+      tabs,
+      destroy: () => {
+        tabs?.destroy();
+        dialog.removeEventListener("click", onClick);
+        dialog.removeEventListener("close", onClose);
+      }
+    };
+  }
+  // src/js/theme.ts
+  function applyTheme(theme, el = document.documentElement) {
+    el.classList.toggle("dark", theme === "dark");
+    el.classList.toggle("light", theme === "light");
+  }
+  // demo/demo.ts
+  var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
+  function group(name) {
+    if (name.startsWith("--ds-color-"))
+      return "color";
+    if (name.startsWith("--ds-space-"))
+      return "space";
+    if (/^--ds-(font|text|weight|leading|tracking)-/.test(name))
+      return "type";
+    if (/^--ds-(radius|shadow)-/.test(name))
+      return "shape";
+    return "other";
+  }
+  function tokenEl(name) {
+    const row = document.createElement("div");
+    row.className = "demo-token";
+    const code = document.createElement("code");
+    code.textContent = name;
+    const kind = group(name);
+    let sample = document.createElement("span");
+    const v = `var(${name})`;
+    if (kind === "color") {
+      sample.className = "demo-swatch";
+      sample.style.background = v;
+    } else if (kind === "space") {
+      sample.className = "demo-bar";
+      sample.style.width = v;
+    } else if (kind === "shape") {
+      sample.className = "demo-shape";
+      if (name.includes("radius"))
+        sample.style.borderRadius = v;
+      else
+        sample.style.boxShadow = v;
+    } else if (kind === "type") {
+      sample.textContent = "Aa";
+      if (name.includes("font-"))
+        sample.style.fontFamily = v;
+      else if (name.includes("text-"))
+        sample.style.fontSize = v;
+      else if (name.includes("weight-"))
+        sample.style.fontWeight = v;
+      else if (name.includes("leading-"))
+        sample.style.lineHeight = v;
+      else
+        sample.style.letterSpacing = v;
+    } else {
+      sample = null;
+    }
+    if (sample)
+      row.append(sample);
+    row.append(code);
+    return row;
+  }
+  function fillPanel(panel, template) {
+    const prefix = `${panel.dataset.panel}-`;
+    const frag = template.content.cloneNode(true);
+    frag.querySelectorAll("*").forEach((el) => {
+      for (const attr of ["id", "aria-controls", "aria-labelledby", "aria-describedby"]) {
+        const val = el.getAttribute(attr);
+        if (val)
+          el.setAttribute(attr, val.replace(/X-/g, prefix));
+      }
+    });
+    frag.querySelectorAll("[data-tokens]").forEach((box) => {
+      names.filter((n) => group(n) === box.dataset.tokens).forEach((n) => box.append(tokenEl(n)));
+    });
+    panel.append(frag);
+    panel.querySelectorAll(".ds-switch").forEach((s) => bindSwitch(s));
+    panel.querySelectorAll(".ds-tabs").forEach((t) => bindTabs(t));
+    panel.querySelectorAll("[data-menu-trigger]").forEach((trigger) => {
+      const menu = panel.querySelector(`#${trigger.getAttribute("aria-controls")}`);
+      if (menu)
+        bindMenu(trigger, menu, {
+          onSelect: (item) => showToast(`Chose ${item.textContent?.trim()}`)
+        });
+    });
+    panel.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast })));
+    panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
+  }
+  function main() {
+    initToasts();
+    const template = document.getElementById("parts");
+    document.querySelectorAll("[data-panel]").forEach((p) => fillPanel(p, template));
+    document.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.themeSet)));
+    const dialog = document.getElementById("settings");
+    const settings = bindSettingsDialog(dialog);
+    dialog.querySelectorAll(".ds-switch").forEach((s) => bindSwitch(s));
+    document.getElementById("open-settings")?.addEventListener("click", settings.open);
+  }
+  main();
+})();
