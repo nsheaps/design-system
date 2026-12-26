@@ -188,6 +188,7 @@
   --ds-control-font-size: var(--ds-text-base);
   --ds-talk-font-size: var(--ds-text-lg);
   --ds-icon-btn-radius: var(--ds-radius-sm);
+  --ds-radius-dialog: var(--ds-radius-xl); /* corners of a window */
   --ds-tab-radius: var(--ds-radius-sm);
   --ds-tab-weight: var(--ds-weight-normal);
   --ds-tab-selected-weight: var(--ds-weight-medium);
