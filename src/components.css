@@ -898,12 +898,12 @@
   outline-offset: var(--ds-focus-offset);
 }
 span.ds-task-link {
-  color: var(--ds-color-text-muted);
+  color: var(--ds-color-msg-muted);
   text-decoration: none;
 }
 .ds-task-link[data-task-state='adding'] {
   font-style: italic;
-  color: var(--ds-color-text-muted); /* the normal quiet grey, so it stays readable */
+  color: var(--ds-color-msg-muted); /* the quiet grey for bubbles, 4.5:1 or more */
   text-decoration-style: dotted;
 }
 .ds-spinner {
@@ -931,6 +931,11 @@ span.ds-task-link {
 .ds-table-wrap {
   max-width: 100%;
   overflow-x: auto;
+}
+/* Give the wrap tabindex="0", role="region" and aria-label, so keys can scroll it */
+.ds-table-wrap:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
 }
 .ds-table {
   border-collapse: collapse;

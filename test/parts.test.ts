@@ -270,15 +270,42 @@ describe('task preview', () => {
 
   it('shows on hover after a delay, and nothing when render says no', () => {
     vi.useFakeTimers();
-    const { link, card } = setup();
+    const { h, link, card } = setup();
     link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     expect(card().hidden).toBe(true);
     vi.advanceTimersByTime(300);
     expect(card().hidden).toBe(false);
+    // Moving between parts of the link neither hides nor redraws the card
+    const spin = document.createElement('span');
+    link.append(spin);
+    const first = card().firstChild;
+    link.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: spin }));
+    spin.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: link }));
+    vi.advanceTimersByTime(500);
+    expect(card().hidden).toBe(false);
+    expect(card().firstChild).toBe(first);
+    // Onto the card keeps it; leaving the card hides it
+    link.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: card() }));
+    card().dispatchEvent(new MouseEvent('mouseenter'));
+    vi.advanceTimersByTime(500);
+    expect(card().hidden).toBe(false);
+    card().dispatchEvent(new MouseEvent('mouseleave'));
+    vi.advanceTimersByTime(150);
+    expect(card().hidden).toBe(true);
     vi.useRealTimers();
+    h.destroy();
     const none = setup(() => false);
     none.link.focus();
     expect(none.card().hidden).toBe(true);
+    none.h.destroy();
+  });
+
+  it('hides when the page scrolls', () => {
+    const { h, link, card } = setup();
+    link.focus();
+    document.dispatchEvent(new Event('scroll'));
+    expect(card().hidden).toBe(true);
+    h.destroy();
   });
 });
 

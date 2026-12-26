@@ -164,7 +164,7 @@
   /* Quiet text inside a bubble: 4.5:1 or more on the said tint (text-muted is 4.15 there) */
   --ds-color-msg-muted: light-dark(#4b5563, #a1a1aa);
   /* Text links (4.5:1 or more on page and box) */
-  --ds-color-link: light-dark(#2563eb, #60a5fa);
+  --ds-color-link: light-dark(#1d4ed8, #7cb4fb); /* 4.5:1+ also on the said tint */
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;
@@ -643,24 +643,30 @@
     card.hidden = true;
     document.body.append(card);
     let current = null;
+    let dismissed = null;
+    let onCard = false;
     let timer = 0;
     const linkOf = (e) => e.target instanceof Element ? e.target.closest("a.ds-task-link[data-task]") : null;
     function place(link) {
       const r = link.getBoundingClientRect();
-      card.style.setProperty("--ds-preview-top", `${r.bottom + window.scrollY + 6}px`);
-      card.style.setProperty("--ds-preview-left", `${r.left + window.scrollX}px`);
+      const maxLeft = window.innerWidth - card.offsetWidth - 8;
+      const left = Math.max(8, Math.min(r.left, maxLeft));
+      const below = r.bottom + 6 + card.offsetHeight <= window.innerHeight;
+      const top = below ? r.bottom + 6 : r.top - 6 - card.offsetHeight;
+      card.style.setProperty("--ds-preview-top", `${top + window.scrollY}px`);
+      card.style.setProperty("--ds-preview-left", `${left + window.scrollX}px`);
     }
     function show(link) {
       window.clearTimeout(timer);
-      card.replaceChildren();
-      if (options.render(link.dataset.task ?? "", card) === false)
-        return hide();
       if (current && current !== link)
         current.removeAttribute("aria-describedby");
       current = link;
+      card.replaceChildren();
+      if (options.render(link.dataset.task ?? "", card) === false)
+        return hide();
       link.setAttribute("aria-describedby", card.id);
-      place(link);
       card.hidden = false;
+      place(link);
     }
     function hide() {
       window.clearTimeout(timer);
@@ -674,13 +680,21 @@
     };
     const onOver = (e) => {
       const link = linkOf(e);
-      if (link)
-        later(() => show(link), options.delay ?? 300);
+      if (!link || link === dismissed)
+        return;
+      if (link === current && !card.hidden)
+        return window.clearTimeout(timer);
+      later(() => show(link), options.delay ?? 300);
     };
     const onOut = (e) => {
-      if (!linkOf(e))
+      const link = linkOf(e);
+      if (!link)
         return;
-      if (e.relatedTarget instanceof Node && card.contains(e.relatedTarget))
+      const to = e.relatedTarget instanceof Node ? e.relatedTarget : null;
+      if (to && link.contains(to))
+        return;
+      dismissed = null;
+      if (to && card.contains(to))
         return;
       later(hide, 150);
     };
@@ -690,15 +704,27 @@
         show(link);
     };
     const onBlur = (e) => {
-      if (linkOf(e))
+      if (linkOf(e) && !onCard)
         hide();
     };
     const onKey = (e) => {
-      if (e.key === "Escape" && !card.hidden)
+      if (e.key === "Escape" && !card.hidden) {
+        dismissed = current;
+        hide();
+      }
+    };
+    const onCardEnter = () => {
+      onCard = true;
+      window.clearTimeout(timer);
+    };
+    const onCardLeave = () => {
+      onCard = false;
+      later(hide, 150);
+    };
+    const onMove = (e) => {
+      if (!card.hidden && !(e.target instanceof Node && card.contains(e.target)))
         hide();
     };
-    const onCardEnter = () => window.clearTimeout(timer);
-    const onCardLeave = () => later(hide, 150);
     container.addEventListener("mouseover", onOver);
     container.addEventListener("mouseout", onOut);
     container.addEventListener("focusin", onFocus);
@@ -706,6 +732,8 @@
     document.addEventListener("keydown", onKey);
     card.addEventListener("mouseenter", onCardEnter);
     card.addEventListener("mouseleave", onCardLeave);
+    document.addEventListener("scroll", onMove, true);
+    window.addEventListener("resize", onMove);
     return {
       hide,
       destroy: () => {
@@ -715,6 +743,8 @@
         container.removeEventListener("focusin", onFocus);
         container.removeEventListener("focusout", onBlur);
         document.removeEventListener("keydown", onKey);
+        document.removeEventListener("scroll", onMove, true);
+        window.removeEventListener("resize", onMove);
         card.remove();
       }
     };

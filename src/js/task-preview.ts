@@ -34,6 +34,8 @@ export function bindTaskPreviews(
   card.hidden = true;
   document.body.append(card);
   let current: HTMLElement | null = null;
+  let dismissed: HTMLElement | null = null; // Escape was pressed: no hover re-show until the pointer leaves
+  let onCard = false;
   let timer = 0;
 
   const linkOf = (e: Event): HTMLElement | null =>
@@ -41,19 +43,23 @@ export function bindTaskPreviews(
 
   function place(link: HTMLElement): void {
     const r = link.getBoundingClientRect();
-    card.style.setProperty('--ds-preview-top', `${r.bottom + window.scrollY + 6}px`);
-    card.style.setProperty('--ds-preview-left', `${r.left + window.scrollX}px`);
+    const maxLeft = window.innerWidth - card.offsetWidth - 8;
+    const left = Math.max(8, Math.min(r.left, maxLeft));
+    const below = r.bottom + 6 + card.offsetHeight <= window.innerHeight;
+    const top = below ? r.bottom + 6 : r.top - 6 - card.offsetHeight;
+    card.style.setProperty('--ds-preview-top', `${top + window.scrollY}px`);
+    card.style.setProperty('--ds-preview-left', `${left + window.scrollX}px`);
   }
 
   function show(link: HTMLElement): void {
     window.clearTimeout(timer);
-    card.replaceChildren();
-    if (options.render(link.dataset.task ?? '', card) === false) return hide();
     if (current && current !== link) current.removeAttribute('aria-describedby');
     current = link;
+    card.replaceChildren();
+    if (options.render(link.dataset.task ?? '', card) === false) return hide();
     link.setAttribute('aria-describedby', card.id);
+    card.hidden = false; // shown first, so place() can measure it
     place(link);
-    card.hidden = false;
   }
 
   function hide(): void {
@@ -70,12 +76,17 @@ export function bindTaskPreviews(
 
   const onOver = (e: Event): void => {
     const link = linkOf(e);
-    if (link) later(() => show(link), options.delay ?? 300);
+    if (!link || link === dismissed) return;
+    if (link === current && !card.hidden) return window.clearTimeout(timer); // moved within the link
+    later(() => show(link), options.delay ?? 300);
   };
   const onOut = (e: MouseEvent): void => {
-    if (!linkOf(e)) return;
-    // Leaving towards the card keeps it (hoverable).
-    if (e.relatedTarget instanceof Node && card.contains(e.relatedTarget)) return;
+    const link = linkOf(e);
+    if (!link) return;
+    const to = e.relatedTarget instanceof Node ? e.relatedTarget : null;
+    if (to && link.contains(to)) return; // between parts of the same link
+    dismissed = null;
+    if (to && card.contains(to)) return; // towards the card: keep it (hoverable)
     later(hide, 150);
   };
   const onFocus = (e: Event): void => {
@@ -83,13 +94,27 @@ export function bindTaskPreviews(
     if (link) show(link);
   };
   const onBlur = (e: Event): void => {
-    if (linkOf(e)) hide();
+    if (linkOf(e) && !onCard) hide();
   };
+  // Escape also reaches an enclosing dialog; the preview is extra, so that is left as is.
   const onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape' && !card.hidden) hide();
+    if (e.key === 'Escape' && !card.hidden) {
+      dismissed = current;
+      hide();
+    }
   };
-  const onCardEnter = (): void => window.clearTimeout(timer);
-  const onCardLeave = (): void => later(hide, 150);
+  const onCardEnter = (): void => {
+    onCard = true;
+    window.clearTimeout(timer);
+  };
+  const onCardLeave = (): void => {
+    onCard = false;
+    later(hide, 150);
+  };
+  // A card left behind by scrolling would point at nothing.
+  const onMove = (e: Event): void => {
+    if (!card.hidden && !(e.target instanceof Node && card.contains(e.target))) hide();
+  };
 
   container.addEventListener('mouseover', onOver);
   container.addEventListener('mouseout', onOut);
@@ -98,6 +123,8 @@ export function bindTaskPreviews(
   document.addEventListener('keydown', onKey);
   card.addEventListener('mouseenter', onCardEnter);
   card.addEventListener('mouseleave', onCardLeave);
+  document.addEventListener('scroll', onMove, true);
+  window.addEventListener('resize', onMove);
 
   return {
     hide,
@@ -108,6 +135,8 @@ export function bindTaskPreviews(
       container.removeEventListener('focusin', onFocus);
       container.removeEventListener('focusout', onBlur);
       document.removeEventListener('keydown', onKey);
+      document.removeEventListener('scroll', onMove, true);
+      window.removeEventListener('resize', onMove);
       card.remove();
     },
   };
