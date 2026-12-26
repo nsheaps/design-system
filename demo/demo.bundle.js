@@ -709,6 +709,15 @@
     });
     panel.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast })));
     panel.querySelectorAll("[data-demo-chat]").forEach((chat) => bindMessages(chat));
+    panel.querySelector("[data-demo-words-always]")?.addEventListener("change", (e) => {
+      const chat = panel.querySelector("[data-demo-words]");
+      if (!chat)
+        return;
+      if (e.target.checked)
+        chat.setAttribute("data-ds-words", "always");
+      else
+        chat.removeAttribute("data-ds-words");
+    });
     panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
   }
   function main() {

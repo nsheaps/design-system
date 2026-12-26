@@ -201,6 +201,13 @@ describe('toast', () => {
 });
 
 describe('chat messages', () => {
+  it('has the "always" mode and a 44px touch target for "Words said"', () => {
+    const css = readFileSync('src/components.css', 'utf8');
+    expect(css).toMatch(/\[data-ds-words='always'\] \.ds-msg-words-btn \{\s*display: none/);
+    expect(css).toMatch(/\[data-ds-words='always'\] \.ds-msg-words\[hidden\] \{\s*display: block/);
+    expect(css).toMatch(/\(hover: none\)[\s\S]*?\.ds-msg-words-btn::after \{[\s\S]*?inset: -6px/);
+  });
+
   it('opens and closes "Words said" with aria-expanded', () => {
     document.body.innerHTML = `
       <div class="ds-chat">

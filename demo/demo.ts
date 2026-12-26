@@ -94,6 +94,14 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
     );
   panel.querySelectorAll<HTMLElement>('[data-demo-chat]').forEach((chat) => bindMessages(chat));
   panel
+    .querySelector<HTMLInputElement>('[data-demo-words-always]')
+    ?.addEventListener('change', (e) => {
+      const chat = panel.querySelector<HTMLElement>('[data-demo-words]');
+      if (!chat) return;
+      if ((e.target as HTMLInputElement).checked) chat.setAttribute('data-ds-words', 'always');
+      else chat.removeAttribute('data-ds-words');
+    });
+  panel
     .querySelectorAll<HTMLElement>('[data-update-toast]')
     .forEach((b) => b.addEventListener('click', () => showUpdateToast('1.2.3')));
 }

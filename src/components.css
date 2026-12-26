@@ -758,16 +758,24 @@
 .ds-msg-words-btn[aria-expanded='true'] {
   color: var(--ds-color-text);
 }
-/* No mouse: always shown, 44px, below the reply (proposal 229: "below the time") */
+/* No mouse: always shown at the same top right, tapped; the hit area is 44px */
 @media (hover: none), (any-hover: none) {
   .ds-msg-words-btn {
-    position: static;
-    width: 44px;
-    height: 44px;
     opacity: 1;
-    border-color: transparent;
-    background: none;
   }
+  .ds-msg-words-btn::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
+/* Mode "always": the words said are open under every reply that has them, no button.
+ * Set data-ds-words="always" on the .ds-chat (a setting of the page). */
+.ds-chat[data-ds-words='always'] .ds-msg-words-btn {
+  display: none;
+}
+.ds-chat[data-ds-words='always'] .ds-msg-words[hidden] {
+  display: block;
 }
 .ds-msg-words {
   margin-top: var(--ds-space-1);
