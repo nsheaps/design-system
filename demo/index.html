@@ -565,6 +565,61 @@
         </article>
       </div>
 
+      <h2 class="demo-h2">Task links in a message</h2>
+      <div class="ds-panel ds-chat demo-chat" data-demo-tasks>
+        <article class="ds-msg ds-msg--agent">
+          <div class="ds-msg-meta">
+            <span class="ds-msg-who">docs</span>
+            <a class="ds-msg-time" href="#" title="9:44:13 AM">9:44 AM</a>
+          </div>
+          <div class="ds-msg-body">
+            <div class="ds-msg-bubble">
+              <p>What I noted:</p>
+              <div class="ds-table-wrap">
+                <table class="ds-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Point</th>
+                      <th scope="col">Task</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Pictures for the first page</td>
+                      <td>
+                        <span class="ds-task-link" data-task-state="making"
+                          ><span class="ds-spinner" aria-hidden="true"></span>being made</span
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Switch for push to talk</td>
+                      <td>
+                        <a class="ds-task-link" data-task-state="adding" data-task="14" href="#"
+                          >#14<span class="ds-spinner" aria-hidden="true"></span
+                          ><span class="ds-visually-hidden">, still being added</span></a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Guide online, and the links checked</td>
+                      <td>
+                        <a class="ds-task-link" data-task="12" href="#">#12</a>,
+                        <a class="ds-task-link" data-task="13" href="#">#13</a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Settings part</td>
+                      <td><span class="ds-task-link" data-task-state="none">no task yet</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
       <h2 class="demo-h2">Time of a message: four ideas</h2>
       <h3 class="demo-h3">
         Time 1 (recommended): inside the box, with the said/typed icon; name only once per run

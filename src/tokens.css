@@ -161,6 +161,8 @@
   --ds-color-msg-said-bg: light-dark(#e8eef7, #253041);
   /* Quiet text inside a bubble: 4.5:1 or more on the said tint (text-muted is 4.15 there) */
   --ds-color-msg-muted: light-dark(#4b5563, #a1a1aa);
+  /* Text links (4.5:1 or more on page and box) */
+  --ds-color-link: light-dark(#2563eb, #60a5fa);
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;

@@ -878,6 +878,106 @@
   box-shadow: var(--ds-shadow-sm);
 }
 
+/* ---------- Task links in a message (new, not from Cept; agent-workspace wish 240) ----------
+ *   being made:   <span class="ds-task-link" data-task-state="making"><span class="ds-spinner"></span>being made</span>
+ *   being added:  <a class="ds-task-link" data-task-state="adding" data-task="14" href="…">#14
+ *                   <span class="ds-spinner"></span><span class="ds-visually-hidden">, still being added</span></a>
+ *   settled:      <a class="ds-task-link" data-task="14" href="…">#14</a>
+ *   never made:   <span class="ds-task-link" data-task-state="none">no task yet</span>
+ * The words carry the state; the wheel only adds to it and stands still with less motion. */
+.ds-task-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ds-space-1);
+  color: var(--ds-color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.ds-task-link:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+span.ds-task-link {
+  color: var(--ds-color-text-muted);
+  text-decoration: none;
+}
+.ds-task-link[data-task-state='adding'] {
+  font-style: italic;
+  color: var(--ds-color-text-muted); /* the normal quiet grey, so it stays readable */
+  text-decoration-style: dotted;
+}
+.ds-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.85em;
+  height: 0.85em;
+  align-self: center;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ds-spin 0.9s linear infinite;
+}
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-spinner {
+    animation: none;
+  }
+}
+/* A table of tasks in a message: rows 36px for a finger, wide tables scroll sideways */
+.ds-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ds-table {
+  border-collapse: collapse;
+  font-size: var(--ds-text-sm);
+}
+.ds-table th,
+.ds-table td {
+  height: 36px;
+  padding: 0 var(--ds-space-3) 0 0;
+  text-align: start;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ds-color-border);
+}
+.ds-table th {
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-color-text-muted);
+}
+/* The preview card (js/task-preview.ts places it) */
+.ds-task-preview {
+  --ds-preview-top: 0;
+  --ds-preview-left: 0;
+  position: absolute;
+  top: var(--ds-preview-top);
+  left: var(--ds-preview-left);
+  z-index: var(--ds-z-menu);
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+  padding: var(--ds-space-3);
+  font-size: var(--ds-text-sm);
+  color: var(--ds-color-text);
+  background: var(--ds-color-bg-raised);
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-md);
+}
+.ds-task-preview[hidden] {
+  display: none;
+}
+.ds-task-preview-title {
+  margin: 0 0 var(--ds-space-1);
+  font-weight: var(--ds-weight-semibold);
+}
+.ds-task-preview-meta {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+
 /* ---------- Status text: calm, italic, lower case (new, for the voice call page) ---------- */
 .ds-status {
   font-size: var(--ds-text-sm);

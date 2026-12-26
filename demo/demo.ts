@@ -7,6 +7,7 @@ import {
   applyTheme,
   bindMenu,
   bindMessages,
+  bindTaskPreviews,
   bindSettingsDialog,
   bindSwitch,
   bindTabs,
@@ -93,6 +94,26 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
       ),
     );
   panel.querySelectorAll<HTMLElement>('[data-demo-chat]').forEach((chat) => bindMessages(chat));
+  const demoTasks: Record<string, [string, string]> = {
+    '12': ['Put the guide online', 'in progress · docs'],
+    '13': ['Check the links on the first page', 'soon · docs'],
+    '14': ['Switch for push to talk', 'in progress · still being added'],
+  };
+  panel.querySelectorAll<HTMLElement>('[data-demo-tasks]').forEach((box) =>
+    bindTaskPreviews(box, {
+      render: (id, card) => {
+        const t = demoTasks[id];
+        if (!t) return false;
+        const title = document.createElement('p');
+        title.className = 'ds-task-preview-title';
+        title.textContent = `#${id} ${t[0]}`;
+        const meta = document.createElement('p');
+        meta.className = 'ds-task-preview-meta';
+        meta.textContent = t[1];
+        card.append(title, meta);
+      },
+    }),
+  );
   panel
     .querySelectorAll<HTMLElement>('[data-update-toast]')
     .forEach((b) => b.addEventListener('click', () => showUpdateToast('1.2.3')));
