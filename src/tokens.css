@@ -157,6 +157,8 @@
   --ds-switch-width: 36px;
   --ds-switch-height: 20px;
   --ds-switch-thumb: 16px;
+  /* Choice list: rows scroll inside this height */
+  --ds-choice-max-height: 22rem;
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;
@@ -189,6 +191,10 @@
   --ds-talk-font-size: var(--ds-text-lg);
   --ds-icon-btn-radius: var(--ds-radius-sm);
   --ds-radius-dialog: var(--ds-radius-xl); /* corners of a window */
+  /* Text field and native select: as high as a control; the border keeps 4.5:1 */
+  --ds-field-height: var(--ds-control-height);
+  --ds-field-radius: var(--ds-radius-md);
+  --ds-color-field-border: var(--ds-color-text-muted);
   --ds-tab-radius: var(--ds-radius-sm);
   --ds-tab-weight: var(--ds-weight-normal);
   --ds-tab-selected-weight: var(--ds-weight-medium);

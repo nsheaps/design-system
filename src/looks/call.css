@@ -89,6 +89,7 @@
   --ds-icon-btn-radius: 12px;
   --ds-opacity-disabled: 0.5;
   --ds-radius-panel: 12px;
+  --ds-field-radius: 12px;
   --ds-radius-dialog: 16px; /* corners of a window (old-computer-measured.md) */
 
   /* Tabs (settings window): 44px, corners 12, semibold; chosen = box + line, no hover colour */
