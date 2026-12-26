@@ -1,0 +1,31 @@
+{
+  "name": "@nsheaps/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Look, tokens and reusable no-React UI parts for nsheaps apps, taken from Cept.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/js/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./components.css": "./src/components.css"
+  },
+  "scripts": {
+    "build:demo": "bun build demo/demo.ts --format=iife --target=browser --outfile=demo/demo.bundle.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "eslint": "10.17.0",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
