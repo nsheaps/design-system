@@ -329,6 +329,8 @@
         select(i);
     };
     const onKeyDown = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey)
+        return;
       const current = tabs.indexOf(document.activeElement);
       if (current < 0)
         return;
@@ -410,6 +412,8 @@
     }
     const onTriggerClick = () => isOpen() ? close() : open();
     const onTriggerKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey)
+        return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
         open("first");
@@ -427,6 +431,8 @@
       options.onSelect?.(item);
     };
     const onMenuKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey)
+        return;
       const list = items();
       const i = list.indexOf(document.activeElement);
       switch (e.key) {

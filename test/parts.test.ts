@@ -55,6 +55,29 @@ describe('tabs', () => {
       <div id="p1"></div><div id="p2"></div><div id="p3"></div>`;
   });
 
+  it('leaves keys with Alt, Ctrl or Cmd to the browser', () => {
+    document.body.innerHTML = `
+      <div role="tablist" id="tl">
+        <button role="tab" aria-controls="p1">A</button>
+        <button role="tab" aria-controls="p2">B</button>
+      </div>
+      <div role="tabpanel" id="p1"></div><div role="tabpanel" id="p2"></div>`;
+    bindTabs(document.getElementById('tl')!);
+    const a = document.querySelector<HTMLElement>('[role="tab"]')!;
+    a.focus();
+    for (const mod of ['altKey', 'ctrlKey', 'metaKey']) {
+      const ev = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true,
+        [mod]: true,
+      });
+      a.dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(a);
+    }
+  });
+
   it('selects the first tab, shows only its panel, roving tabindex', () => {
     bindTabs(document.querySelector('.ds-tabs')!);
     const tabs = document.querySelectorAll<HTMLElement>('[role="tab"]');
