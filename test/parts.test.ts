@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   bindMenu,
   bindMessages,
+  bindTaskPreviews,
+  type TaskPreviewOptions,
   bindSwitch,
   bindTabs,
   createSwitch,
@@ -241,6 +243,72 @@ describe('chat messages', () => {
   });
 });
 
+describe('task preview', () => {
+  function setup(
+    render: TaskPreviewOptions['render'] = (id, card) => void (card.textContent = `Task ${id}`),
+  ) {
+    document.body.innerHTML = `<p id="m"><a class="ds-task-link" data-task="14" href="#t14">#14</a></p>`;
+    const h = bindTaskPreviews(document.getElementById('m')!, { render });
+    const link = document.querySelector<HTMLAnchorElement>('a')!;
+    const card = () => document.querySelector<HTMLElement>('.ds-task-preview')!;
+    return { h, link, card };
+  }
+
+  it('shows on focus, describes the link, and Escape hides it', () => {
+    const { h, link, card } = setup();
+    link.focus();
+    expect(card().hidden).toBe(false);
+    expect(card().getAttribute('role')).toBe('tooltip');
+    expect(card().textContent).toBe('Task 14');
+    expect(link.getAttribute('aria-describedby')).toBe(card().id);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(card().hidden).toBe(true);
+    expect(link.hasAttribute('aria-describedby')).toBe(false);
+    h.destroy();
+    expect(document.querySelector('.ds-task-preview')).toBeNull();
+  });
+
+  it('shows on hover after a delay, and nothing when render says no', () => {
+    vi.useFakeTimers();
+    const { h, link, card } = setup();
+    link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(card().hidden).toBe(true);
+    vi.advanceTimersByTime(300);
+    expect(card().hidden).toBe(false);
+    // Moving between parts of the link neither hides nor redraws the card
+    const spin = document.createElement('span');
+    link.append(spin);
+    const first = card().firstChild;
+    link.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: spin }));
+    spin.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: link }));
+    vi.advanceTimersByTime(500);
+    expect(card().hidden).toBe(false);
+    expect(card().firstChild).toBe(first);
+    // Onto the card keeps it; leaving the card hides it
+    link.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: card() }));
+    card().dispatchEvent(new MouseEvent('mouseenter'));
+    vi.advanceTimersByTime(500);
+    expect(card().hidden).toBe(false);
+    card().dispatchEvent(new MouseEvent('mouseleave'));
+    vi.advanceTimersByTime(150);
+    expect(card().hidden).toBe(true);
+    vi.useRealTimers();
+    h.destroy();
+    const none = setup(() => false);
+    none.link.focus();
+    expect(none.card().hidden).toBe(true);
+    none.h.destroy();
+  });
+
+  it('hides when the page scrolls', () => {
+    const { h, link, card } = setup();
+    link.focus();
+    document.dispatchEvent(new Event('scroll'));
+    expect(card().hidden).toBe(true);
+    h.destroy();
+  });
+});
+
 describe('tokens.css', () => {
   const css = readFileSync('src/tokens.css', 'utf8');
   it('covers colour, spacing, type, radius, shadow and motion', () => {
@@ -251,6 +319,8 @@ describe('tokens.css', () => {
   it('components.css only uses tokens that exist', () => {
     const defined = new Set(Array.from(css.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1]));
     const comp = readFileSync('src/components.css', 'utf8');
+    // Part-local values (e.g. --ds-slider-pos, set by js/slider.ts) are declared in components.css.
+    for (const m of comp.matchAll(/(--ds-[\w-]+)\s*:/g)) defined.add(m[1]);
     const used = new Set(Array.from(comp.matchAll(/var\((--ds-[\w-]+)/g), (m) => m[1]));
     expect([...used].filter((u) => !defined.has(u))).toEqual([]);
   });

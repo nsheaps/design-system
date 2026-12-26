@@ -163,6 +163,8 @@
   --ds-color-msg-said-bg: light-dark(#e8eef7, #253041);
   /* Quiet text inside a bubble: 4.5:1 or more on the said tint (text-muted is 4.15 there) */
   --ds-color-msg-muted: light-dark(#4b5563, #a1a1aa);
+  /* Text links (4.5:1 or more on page and box) */
+  --ds-color-link: light-dark(#1d4ed8, #7cb4fb); /* 4.5:1+ also on the said tint */
   /* Tabs */
   --ds-tab-min-height: 0;
   --ds-color-tab-selected-border: transparent;
@@ -631,6 +633,122 @@
     chat.addEventListener("click", onClick);
     return { destroy: () => chat.removeEventListener("click", onClick) };
   }
+  // src/js/task-preview.ts
+  var cardCount = 0;
+  function bindTaskPreviews(container, options) {
+    const card = document.createElement("div");
+    card.className = "ds-task-preview";
+    card.id = `ds-task-preview-${++cardCount}`;
+    card.setAttribute("role", "tooltip");
+    card.hidden = true;
+    document.body.append(card);
+    let current = null;
+    let dismissed = null;
+    let onCard = false;
+    let timer = 0;
+    const linkOf = (e) => e.target instanceof Element ? e.target.closest("a.ds-task-link[data-task]") : null;
+    function place(link) {
+      const r = link.getBoundingClientRect();
+      const maxLeft = window.innerWidth - card.offsetWidth - 8;
+      const left = Math.max(8, Math.min(r.left, maxLeft));
+      const below = r.bottom + 6 + card.offsetHeight <= window.innerHeight;
+      const top = below ? r.bottom + 6 : r.top - 6 - card.offsetHeight;
+      card.style.setProperty("--ds-preview-top", `${top + window.scrollY}px`);
+      card.style.setProperty("--ds-preview-left", `${left + window.scrollX}px`);
+    }
+    function show(link) {
+      window.clearTimeout(timer);
+      if (current && current !== link)
+        current.removeAttribute("aria-describedby");
+      current = link;
+      card.replaceChildren();
+      if (options.render(link.dataset.task ?? "", card) === false)
+        return hide();
+      link.setAttribute("aria-describedby", card.id);
+      card.hidden = false;
+      place(link);
+    }
+    function hide() {
+      window.clearTimeout(timer);
+      card.hidden = true;
+      current?.removeAttribute("aria-describedby");
+      current = null;
+    }
+    const later = (fn, ms) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(fn, ms);
+    };
+    const onOver = (e) => {
+      const link = linkOf(e);
+      if (!link || link === dismissed)
+        return;
+      if (link === current && !card.hidden)
+        return window.clearTimeout(timer);
+      later(() => show(link), options.delay ?? 300);
+    };
+    const onOut = (e) => {
+      const link = linkOf(e);
+      if (!link)
+        return;
+      const to = e.relatedTarget instanceof Node ? e.relatedTarget : null;
+      if (to && link.contains(to))
+        return;
+      dismissed = null;
+      if (to && card.contains(to))
+        return;
+      later(hide, 150);
+    };
+    const onFocus = (e) => {
+      const link = linkOf(e);
+      if (link)
+        show(link);
+    };
+    const onBlur = (e) => {
+      if (linkOf(e) && !onCard)
+        hide();
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape" && !card.hidden) {
+        dismissed = current;
+        hide();
+      }
+    };
+    const onCardEnter = () => {
+      onCard = true;
+      window.clearTimeout(timer);
+    };
+    const onCardLeave = () => {
+      onCard = false;
+      later(hide, 150);
+    };
+    const onMove = (e) => {
+      if (!card.hidden && !(e.target instanceof Node && card.contains(e.target)))
+        hide();
+    };
+    container.addEventListener("mouseover", onOver);
+    container.addEventListener("mouseout", onOut);
+    container.addEventListener("focusin", onFocus);
+    container.addEventListener("focusout", onBlur);
+    document.addEventListener("keydown", onKey);
+    card.addEventListener("mouseenter", onCardEnter);
+    card.addEventListener("mouseleave", onCardLeave);
+    document.addEventListener("scroll", onMove, true);
+    window.addEventListener("resize", onMove);
+    return {
+      hide,
+      destroy: () => {
+        hide();
+        container.removeEventListener("mouseover", onOver);
+        container.removeEventListener("mouseout", onOut);
+        container.removeEventListener("focusin", onFocus);
+        container.removeEventListener("focusout", onBlur);
+        document.removeEventListener("keydown", onKey);
+        document.removeEventListener("scroll", onMove, true);
+        window.removeEventListener("resize", onMove);
+        card.remove();
+      }
+    };
+  }
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
   function group(name) {
@@ -709,6 +827,25 @@
     });
     panel.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast })));
     panel.querySelectorAll("[data-demo-chat]").forEach((chat) => bindMessages(chat));
+    const demoTasks = {
+      "12": ["Put the guide online", "in progress · docs"],
+      "13": ["Check the links on the first page", "soon · docs"],
+      "14": ["Switch for push to talk", "in progress · still being added"]
+    };
+    panel.querySelectorAll("[data-demo-tasks]").forEach((box) => bindTaskPreviews(box, {
+      render: (id, card) => {
+        const t = demoTasks[id];
+        if (!t)
+          return false;
+        const title = document.createElement("p");
+        title.className = "ds-task-preview-title";
+        title.textContent = `#${id} ${t[0]}`;
+        const meta = document.createElement("p");
+        meta.className = "ds-task-preview-meta";
+        meta.textContent = t[1];
+        card.append(title, meta);
+      }
+    }));
     panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
   }
   function main() {
