@@ -1,6 +1,6 @@
 /**
  * The circles in the call bar's pill (components.css "Call bar"): how large they are, in how many rows they
- * stand, and how they come and go. Built and tested in nsheaps/agent-workspace, plugins/agent-comms/page.
+ * stand, and how they come and go.
  *
  *   const to = fitCircles(people.length, roomForCircles(pill), isPhone);
  *   arrangeCircles(pill, seats, to);   // at most to.places, the user last
