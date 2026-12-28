@@ -1,7 +1,7 @@
 /**
  * Choice list: pick one item from a list where each row can have its own "hear an example"
  * button and can be missing, installing, failed or not available. New (not in Cept), for
- * the call page's voice settings (agent-workspace wishes 135 and 257, voices-plan.md).
+ * the call page's voice settings.
  *
  * Built from native radios in a <fieldset>, so the browser gives one Tab stop, arrow keys,
  * the radio role and the group name. Choosing a missing (or failed) row doesn't choose it:

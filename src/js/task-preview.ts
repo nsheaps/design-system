@@ -1,6 +1,6 @@
 /**
  * Preview of a task when the pointer rests on a task link, or the link has the focus.
- * New (not in Cept), for the call page (agent-workspace wishes 234 and 240).
+ * New (not in Cept), for the call page.
  *
  * Follows WCAG 1.4.13: it appears on hover and on focus, stays while the pointer is on the
  * link or on the preview itself, and Escape closes it. The preview is extra: the link

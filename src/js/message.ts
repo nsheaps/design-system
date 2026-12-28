@@ -1,6 +1,6 @@
 /**
  * Chat messages of the call page: behaviour for the parts that open and close.
- * New (not in Cept). Design and reasons: docs/design/chat-message.md.
+ * New (not in Cept).
  *
  * Any button inside the chat with data-ds-toggle and aria-controls opens and closes the
  * element it names: "Words said" on a reply, and the thin "1 reply not said" line.
@@ -33,7 +33,7 @@ export function bindMessages(chat: HTMLElement): MessagesHandle {
 }
 
 /**
- * Frame a message for about 5 seconds, e.g. after a link led to it (agent-workspace #148).
+ * Frame a message for about 5 seconds, e.g. after a link led to it.
  * The frame is CSS (.ds-msg[data-jumped]); this only sets and clears the attribute.
  */
 export function highlightMessage(message: HTMLElement, ms = 5000): void {

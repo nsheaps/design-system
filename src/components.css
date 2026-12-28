@@ -147,7 +147,7 @@
 
 /* ---------- Call controls (new, not from Cept) ----------
  * Sizes and colours come from the --ds-control-*, --ds-talk-* and --ds-color-call/hangup
- * tokens; src/looks/call.css sets the old call page's values.
+ * tokens; src/looks/call.css sets the values for calls.
  *   .ds-btn--call     main action ("Call")
  *   .ds-btn--hangup   filled red ("Hang up")
  *   .ds-btn--control  neutral box ("Mute", "Play sound"); aria-pressed="true" = inverted ("Unmute")
@@ -819,7 +819,6 @@
 }
 
 /* ---------- Chat messages (new, not from Cept). Behaviour: js/message.ts ----------
- * Design, proposals and reasons: docs/design/chat-message.md.
  * The user's own messages: data-kind="said" (filled, microphone) or "typed" (outlined,
  * keyboard). Words "said" / "typed" stand in the meta line, so colour is never alone. */
 .ds-chat {
@@ -906,7 +905,7 @@
   border-color: var(--ds-color-msg-typed-border);
   border-end-end-radius: var(--ds-radius-sm);
 }
-/* Still coming in: grey and italic, as the user likes it */
+/* Still coming in: grey and italic */
 .ds-msg[data-state='interim'] .ds-msg-bubble {
   font-style: italic;
   color: var(--ds-color-msg-interim);
@@ -1025,7 +1024,7 @@
   display: none;
 }
 
-/* Time inside the box (recommended, docs/design/chat-message.md): at the end of the last
+/* Time inside the box (recommended): at the end of the last
  * line when there is room, else on a line of its own. Carries the said/typed icon, so a
  * message keeps its kind even without the meta line. It is the link to the message;
  * put the time with seconds in its title. */
@@ -1080,7 +1079,7 @@
   box-shadow: var(--ds-shadow-sm);
 }
 
-/* ---------- Task links in a message (new, not from Cept; agent-workspace wish 240) ----------
+/* ---------- Task links in a message (new, not from Cept) ----------
  *   being made:   <span class="ds-task-link" data-task-state="making"><span class="ds-spinner"></span>being made</span>
  *   being added:  <a class="ds-task-link" data-task-state="adding" data-task="14" href="…">#14
  *                   <span class="ds-spinner"></span><span class="ds-visually-hidden">, still being added</span></a>
@@ -1373,9 +1372,9 @@ span.ds-task-link {
   color: var(--ds-color-text-muted);
 }
 
-/* ---------- Call bar (new, not from Cept; agent-workspace call controls, wish 339) ----------
+/* ---------- Call bar (new, not from Cept) ----------
  * The bar at the bottom of the call page, with round buttons and the pill of people.
- * Design: docs/design/call-bar.md. Behaviour: js/call-bar.ts (bubbles, voice level).
+ * Behaviour: js/call-bar.ts (bubbles, voice level).
  *
  *   <div class="ds-callbar-stand">
  *     <div class="ds-callbar" role="toolbar" aria-label="Call">
@@ -1567,7 +1566,7 @@ span.ds-task-link {
 .ds-round--hold .ds-round-label {
   display: block;
 }
-/* Held (aria-pressed="true"): inverted, as on today's page. "REC" waits for the user. */
+/* Held (aria-pressed="true"): inverted. */
 .ds-round.ds-round--hold[aria-pressed='true'] {
   color: var(--ds-color-inverted-text);
   background: var(--ds-color-inverted-bg);
@@ -1576,7 +1575,7 @@ span.ds-task-link {
 /* Speech bubble above a button, for the mouse and keyboard focus; not on touch screens.
    Escape hides it (js bindBubbles). data-ds-bubble="shown" on the button keeps it shown.
    It repeats the button's aria-label, so it is aria-hidden. pointer-events: none, because a
-   click on it would press the button it belongs to (docs/design/call-bar.md, open points). */
+   click on it would press the button it belongs to. */
 .ds-bubble {
   position: absolute;
   bottom: calc(100% + 9px);

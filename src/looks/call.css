@@ -1,13 +1,11 @@
 /*
- * Call look: the colours, type and controls of the old voice call page (0.10.7).
+ * Call look: the colours, type and controls of a page for voice calls.
  * Load after tokens.css and switch it on with data-ds-look="call" on <html> or any
  * element (it nests, like the light/dark theme). Without it, Cept's look stays.
  *
- * Values: nsheaps/agent-workspace wish 227, "Colours and buttons of the old call page,
- * for design-system" (eng-voice-page and voice-plugin-dev, 2026-12-26). Contrasts there
- * are calculated with the WCAG formula, page / box.
+ * Contrasts are calculated with the WCAG formula, page / box.
  *
- * Kept on purpose from the new page, not the old one:
+ * On purpose:
  *   - --ds-color-state-talking is the darker #0b6b30 in light mode (the ring green
  *     #1c8f3f is only 3.8:1, too weak for 15px text).
  *   - "working" has its own blue (--ds-color-state-working), since the main colour is green.
@@ -106,7 +104,7 @@
   --ds-color-tab-selected-bg: light-dark(#ffffff, #1a2320);
   --ds-color-tab-selected-border: light-dark(#b9c4c0, #46534f);
 
-  /* Call bar (agent-workspace call controls, parts.md). Green line, red and quiet come from
+  /* Call bar. Green line, red and quiet come from
      the tokens above (ring, danger, text-muted); the big button keeps the drawing's green,
      because the call look's ring green is 4.16:1 on white, too weak for its "Call" label. */
   --ds-color-round-hover: light-dark(#e3e8e6, #35413d); /* icon on it 13.3 / 9.1 */
