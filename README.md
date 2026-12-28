@@ -167,7 +167,7 @@ TypeScript is pinned to 6.x because typescript-eslint does not support TypeScrip
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Parts are taken from Cept, which carries this notice:
+PolyForm Internal Use 1.0.0, see [LICENSE.md](LICENSE.md). Parts by others keep their own licence. Parts are taken from Cept, which carries this notice:
 
 ```
 MIT License
