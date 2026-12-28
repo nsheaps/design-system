@@ -130,6 +130,6 @@ exist in the CSS.
 Looked at in Chrome without a window on 28 December at bd02dd38, 1280, 390 and 320 px wide, with 3, 5, 9
 and 20 people: every circle is inside the pill and the bar inside its place. Not looked at: the pictures
 in light colours, the half ball from the 13th person, the soft ring under the mouse (added after it),
-Safari and real devices. In the demo, the wide bars are cut off at the right of their panel.
+Safari and real devices. In the demo, a wide bar scrolls sideways in its panel.
 
 **A second user is coming:** the project GitHub 2 is to use this design system too (the user, 28 December, 12:47, relayed). So names and parts here stay free of what belongs to the call page alone. Nothing is built for it yet.
