@@ -632,3 +632,458 @@
   text-transform: lowercase;
   color: var(--ds-color-text-muted);
 }
+
+/* ---------- Call bar (new, not from Cept; agent-workspace call controls, wish 339) ----------
+ * The bar at the bottom of the call page, with round buttons and the pill of people.
+ * Design: docs/design/call-bar.md. Behaviour: js/call-bar.ts (bubbles, voice level).
+ *
+ *   <div class="ds-callbar-stand">
+ *     <div class="ds-callbar" role="toolbar" aria-label="Call">
+ *       <button class="ds-round ds-round--leave" aria-label="Hang up">
+ *         <svg class="ds-icon">…</svg><span class="ds-bubble" aria-hidden="true">Hang up</span>
+ *       </button>
+ *       <div class="ds-pill" role="group" aria-label="In the call">
+ *         <div class="ds-person"><span class="ds-presence" data-state="talking"
+ *           role="img" aria-label="docs, talking"><span class="ds-presence-dot"></span></span>
+ *           <span class="ds-person-name" aria-hidden="true">docs</span></div>
+ *         <span class="ds-pill-more">+4</span>
+ *         <div class="ds-person ds-person--me">…</div>
+ *       </div>
+ *       <button class="ds-round" aria-label="Mute" aria-pressed="false">…</button>
+ *     </div>
+ *   </div>
+ *
+ * Touch screens get their look from (hover: none), or from data-ds-pointer="touch" on any
+ * parent (for pictures, or a page that knows better). */
+
+/* Space around the bar for what stands out of it (the pill, the big button) */
+.ds-callbar-stand {
+  /* How much the pill's text lines grew past their drawn 36px (large text): half of it
+     stands out above the bar, half below */
+  --ds-pill-rise: max(0px, calc((var(--ds-pill-lines) - 36px) / 2));
+  display: grid;
+  justify-items: center;
+  padding: calc(26px + var(--ds-pill-rise)) 6px
+    max(calc(34px + var(--ds-pill-rise)), calc(env(safe-area-inset-bottom) + 14px));
+}
+.ds-callbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-callbar-gap);
+  height: var(--ds-callbar-height);
+  min-width: calc(4.8 * var(--ds-callbar-height));
+  max-width: 100%;
+  padding: 0 var(--ds-callbar-pad);
+  background: var(--ds-color-bg);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-full);
+}
+
+/* Round button: 44px, icon only, no background until pointed at */
+.ds-round {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: var(--ds-round-size);
+  height: var(--ds-round-size);
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--ds-color-text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-full);
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-base),
+    color var(--ds-duration-base);
+}
+.ds-round:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+.ds-round:disabled,
+.ds-round[aria-disabled='true'] {
+  opacity: var(--ds-opacity-disabled);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .ds-round:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--ds-color-round-hover);
+  }
+  .ds-round--leave:hover:not(:disabled, [aria-disabled='true']) {
+    color: var(--ds-color-danger);
+  }
+}
+/* Touch: the grey circle is always there, and leaving is always red */
+@media (hover: none) {
+  .ds-round {
+    background: var(--ds-color-round-hover);
+  }
+  .ds-round--leave {
+    color: var(--ds-color-danger);
+  }
+}
+[data-ds-pointer='touch'] .ds-round {
+  background: var(--ds-color-round-hover);
+}
+[data-ds-pointer='touch'] .ds-round--leave {
+  color: var(--ds-color-danger);
+}
+/* Switched on (Unmute, push to talk on): filled with the text colour. After the hover and
+   touch rules, with more weight, so it wins over both. */
+.ds-round[aria-pressed='true'][aria-pressed] {
+  color: var(--ds-color-inverted-text);
+  background: var(--ds-color-inverted-bg);
+}
+
+/* Big round button: Call. A label under the icon only on touch screens. */
+.ds-round--big {
+  --ds-icon-size: 40px;
+  width: var(--ds-round-big-size);
+  height: var(--ds-round-big-size);
+  font-size: 0.8rem;
+  font-weight: var(--ds-weight-semibold);
+  line-height: 1.1;
+  color: var(--ds-color-round-call);
+  border: 2px solid var(--ds-color-round-call);
+}
+.ds-round.ds-round--big {
+  background: var(--ds-color-bg);
+}
+@media (hover: hover) {
+  .ds-round.ds-round--big:hover:not(:disabled, [aria-disabled='true']) {
+    color: var(--ds-color-round-call-hover-icon);
+    background: var(--ds-color-round-call-hover-bg);
+  }
+}
+.ds-round-label {
+  display: none;
+}
+@media (hover: none) {
+  .ds-round--big {
+    --ds-icon-size: 34px;
+  }
+  .ds-round--big .ds-round-label {
+    display: block;
+  }
+}
+[data-ds-pointer='touch'] .ds-round--big {
+  --ds-icon-size: 34px;
+}
+[data-ds-pointer='touch'] .ds-round--big .ds-round-label {
+  display: block;
+}
+/* Joining (aria-busy="true"): an amber arc turns on the line. It keeps turning with reduced
+   motion, more slowly, because it says something is happening. */
+.ds-round--big[aria-busy='true']::after,
+.ds-presence[data-state='joining']::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ds-ring-width));
+  border: var(--ds-ring-width) solid transparent;
+  border-top-color: var(--ds-color-ring-waiting); /* amber: green means in the call */
+  border-radius: inherit;
+  animation: ds-turn 1s linear infinite;
+}
+.ds-round--big[aria-busy='true'] {
+  border-color: var(--ds-color-ring-track);
+  cursor: progress;
+}
+@keyframes ds-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-round--big[aria-busy='true']::after,
+  .ds-presence[data-state='joining']::after {
+    animation-duration: 3s;
+  }
+}
+
+/* Button to hold: main colour, microphone and a word under it */
+.ds-round--hold {
+  --ds-icon-size: 30px;
+  gap: 1px;
+  width: var(--ds-round-hold-size);
+  height: var(--ds-round-hold-size);
+  font-size: 0.72rem;
+  font-weight: var(--ds-weight-bold);
+  line-height: 1.1;
+  touch-action: none; /* holding must not scroll or zoom */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ds-round.ds-round--hold,
+.ds-round.ds-round--hold:hover {
+  color: var(--ds-color-on-accent);
+  background: var(--ds-color-accent);
+}
+.ds-round--hold .ds-round-label {
+  display: block;
+}
+/* Held (aria-pressed="true"): inverted, as on today's page. "REC" waits for the user. */
+.ds-round.ds-round--hold[aria-pressed='true'] {
+  color: var(--ds-color-inverted-text);
+  background: var(--ds-color-inverted-bg);
+}
+
+/* Speech bubble above a button, for the mouse and keyboard focus; not on touch screens.
+   Escape hides it (js bindBubbles). data-ds-bubble="shown" on the button keeps it shown.
+   It repeats the button's aria-label, so it is aria-hidden. pointer-events: none, because a
+   click on it would press the button it belongs to (docs/design/call-bar.md, open points). */
+.ds-bubble {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  translate: -50%;
+  z-index: var(--ds-z-menu);
+  display: none;
+  padding: 3px 11px;
+  font-size: 0.85rem;
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-base);
+  white-space: nowrap;
+  color: var(--ds-color-inverted-text);
+  background: var(--ds-color-inverted-bg);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.ds-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50%;
+  border: 6px solid transparent;
+  border-top-color: var(--ds-color-inverted-bg);
+  border-bottom: 0;
+}
+@media (hover: hover) {
+  :hover > .ds-bubble {
+    display: block;
+  }
+}
+:focus-visible > .ds-bubble,
+[data-ds-bubble='shown'] > .ds-bubble {
+  display: block;
+}
+[data-ds-pointer='touch'] :hover > .ds-bubble,
+[data-ds-bubble='hidden'] > .ds-bubble.ds-bubble {
+  display: none;
+}
+
+/* Pill with the people in the call; higher than the bar, it covers the bar's line */
+/* Height: the drawn 92px (82 on a phone), or circle + name + state word when text is large */
+.ds-pill {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-pill-gap);
+  min-width: var(--ds-pill-min-width); /* room for three circles: nothing moves as people join */
+  min-height: max(var(--ds-pill-height), calc(var(--ds-presence-size) + var(--ds-pill-lines)));
+  padding: 0 var(--ds-pill-pad);
+  background: var(--ds-color-bg);
+  border: 1px solid var(--ds-color-pill-border);
+  border-radius: var(--ds-radius-full);
+  box-shadow: var(--ds-shadow-pill);
+}
+.ds-person {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: var(--ds-presence-size);
+  font-size: 0.75rem;
+  line-height: 1.15;
+  color: var(--ds-color-text);
+}
+.ds-person--me {
+  font-weight: var(--ds-weight-bold);
+}
+/* Name and state word may spill 8px past the circle on each side, so that "compacting"
+   and "restarting" fit in full even beside a 43px circle */
+.ds-person-name,
+.ds-person-state {
+  width: calc(var(--ds-presence-size) + 16px);
+  margin-inline: -8px;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* State word of an agent, below the name (people have none). data-state: idle, talking,
+   working, compacting, restarting, needs-you. The circle shows "joining" meanwhile. */
+.ds-person-state {
+  font-size: 0.65625rem; /* 10.5px */
+  font-style: italic;
+  font-weight: var(--ds-weight-normal);
+  color: var(--ds-color-state-idle);
+}
+.ds-person-state[data-state='talking'] {
+  color: var(--ds-color-state-talking);
+}
+.ds-person-state[data-state='working'] {
+  color: var(--ds-color-state-working);
+}
+.ds-person-state[data-state='compacting'],
+.ds-person-state[data-state='restarting'] {
+  color: var(--ds-color-state-waiting);
+}
+.ds-person-state[data-state='needs-you'],
+.ds-person-state[data-state='needs-user'] {
+  color: var(--ds-color-danger);
+}
+/* "+4": plain text, or a <button> (e.g. it opens the list of everyone) */
+.ds-pill-more {
+  flex: none;
+  min-width: 26px;
+  font-weight: var(--ds-weight-semibold);
+  text-align: center;
+}
+button.ds-pill-more {
+  min-width: 38px;
+  min-height: 44px;
+  padding: 0 var(--ds-space-1);
+  font: inherit;
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-color-text);
+  background: none;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  cursor: pointer;
+}
+button.ds-pill-more:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+@media (hover: hover) {
+  button.ds-pill-more:hover {
+    background: var(--ds-color-round-hover);
+  }
+}
+
+/* The circle of one person. data-state: in, talking, muted, chat, join, joining, waiting.
+   As a button (join, open details) it is a <button class="ds-presence">. */
+.ds-presence {
+  --ds-ring-width: 4px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--ds-presence-size);
+  height: var(--ds-presence-size);
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--ds-color-ring-talking);
+  background: none;
+  border: var(--ds-ring-width) solid var(--ds-color-ring-talking);
+  border-radius: var(--ds-radius-full);
+}
+.ds-presence > .ds-icon {
+  --ds-icon-size: 56%;
+}
+button.ds-presence {
+  cursor: pointer;
+}
+button.ds-presence:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+/* The dot: small when silent, it grows with the voice (--ds-voice-level 0…1, js setVoiceLevel) */
+.ds-presence-dot {
+  width: 22%;
+  aspect-ratio: 1;
+  background: currentColor;
+  border-radius: var(--ds-radius-full);
+  scale: calc(1 + 2 * var(--ds-voice-level));
+  transition: scale var(--ds-duration-fast);
+}
+/* Only someone who can be heard has a dot */
+.ds-presence:not([data-state='in'], [data-state='talking']) .ds-presence-dot {
+  display: none;
+}
+.ds-person--me .ds-presence[data-state='muted'] > .ds-icon {
+  color: var(--ds-color-danger);
+}
+.ds-presence[data-state='chat'],
+.ds-presence[data-state='join'] {
+  border-style: dashed;
+  border-color: var(--ds-color-text-muted);
+}
+.ds-presence[data-state='joining'] {
+  border-color: var(--ds-color-ring-track);
+}
+.ds-presence[data-state='waiting'] {
+  color: var(--ds-color-ring-waiting);
+  border-style: dotted;
+  border-color: var(--ds-color-ring-waiting);
+}
+
+/* Phone (up to 40rem): smaller bar and pill; from three people smaller circles.
+   :has(> :nth-child(3)) and :has(.ds-round--hold) count hidden elements too: take a hidden
+   person or button out of the page (or drop its class) rather than setting hidden. */
+@media (max-width: 40rem) {
+  .ds-callbar-stand {
+    padding-top: calc(24px + var(--ds-pill-rise));
+    padding-bottom: max(calc(32px + var(--ds-pill-rise)), calc(env(safe-area-inset-bottom) + 14px));
+  }
+  .ds-callbar-stand,
+  .ds-callbar {
+    --ds-callbar-height: 54px;
+    --ds-callbar-gap: 5px;
+    --ds-callbar-pad: 6px;
+    --ds-pill-height: 82px;
+    --ds-pill-lines: 2.125rem; /* 34px */
+    --ds-pill-min-width: 0;
+    --ds-pill-pad: 11px;
+    --ds-pill-gap: 8px;
+    --ds-presence-size: 48px;
+  }
+  .ds-pill:has(> :nth-child(3)) {
+    --ds-presence-size: 43px;
+    --ds-pill-pad: 8px;
+    --ds-pill-gap: 5px;
+  }
+  .ds-callbar:has(.ds-round--hold) .ds-pill:has(> :nth-child(3)) {
+    --ds-presence-size: 38px;
+  }
+  .ds-callbar:has(.ds-pill > :nth-child(3)) .ds-round--hold {
+    --ds-round-hold-size: 68px;
+  }
+}
+@media (max-width: 22rem) {
+  .ds-callbar .ds-round--hold {
+    --ds-round-hold-size: 64px;
+  }
+}
+
+/* Windows high contrast: backgrounds are dropped, so circles and filled buttons get a line */
+@media (forced-colors: active) {
+  .ds-round,
+  .ds-pill,
+  .ds-callbar {
+    border-color: ButtonText;
+  }
+  .ds-round[aria-pressed='true'][aria-pressed] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+  .ds-round.ds-round--hold {
+    border: 2px solid ButtonText;
+  }
+  .ds-presence-dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .ds-bubble {
+    border: 1px solid CanvasText;
+  }
+}

@@ -171,6 +171,28 @@
   --ds-talk-height: 64px; /* Hold to talk */
   --ds-icon-size: 24px; /* .ds-icon, the call page's icons */
   --ds-icon-btn-size: 28px; /* close, menu trigger */
+  /* Call bar (components.css "Call bar"); phone sizes are set there, up to 40rem */
+  --ds-callbar-height: 56px;
+  --ds-callbar-pad: 8px; /* at the ends */
+  --ds-callbar-gap: 12px;
+  --ds-pill-height: 92px; /* at least; grows with large text */
+  --ds-pill-lines: 2.25rem; /* name + state word under a circle, 36px at 16px text */
+  --ds-pill-min-width: 224px; /* room for three circles; none on a phone */
+  --ds-pill-rise: 0px; /* worked out in .ds-callbar-stand from --ds-pill-lines */
+  --ds-pill-pad: 16px;
+  --ds-pill-gap: 12px;
+  --ds-presence-size: 56px; /* circle of one person */
+  --ds-ring-width: 2px; /* turning arc; 4px on a person's circle */
+  --ds-voice-level: 0; /* 0…1, set by setVoiceLevel(): the dot grows with the voice */
+  --ds-round-size: 44px;
+  --ds-round-big-size: 92px; /* Call */
+  --ds-round-hold-size: 76px; /* Hold to talk */
+  --ds-shadow-pill: 0 1px 5px rgb(0 0 0 / 0.16);
+  --ds-color-round-hover: light-dark(#e5e7eb, #404040); /* grey circle */
+  /* Big Call button: line, icon and its touch label (13.6px text: 5.0 / 9.2 on white / box) */
+  --ds-color-round-call: light-dark(#15803d, #4ade80);
+  --ds-color-round-call-hover-bg: light-dark(#dcfce7, #14532d);
+  --ds-color-round-call-hover-icon: light-dark(#111827, #ffffff);
   --ds-opacity-disabled: 0.45;
   --ds-radius-panel: var(--ds-radius-xl); /* framed box, e.g. the chat */
 }
@@ -196,6 +218,7 @@
   --ds-color-tab-hover-text: var(--ds-color-text-secondary);
   --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
   --ds-color-tab-selected-bg: var(--ds-color-bg-active);
+  --ds-color-pill-border: var(--ds-color-border-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {

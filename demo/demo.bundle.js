@@ -173,6 +173,28 @@
   --ds-talk-height: 64px; /* Hold to talk */
   --ds-icon-size: 24px; /* .ds-icon, the call page's icons */
   --ds-icon-btn-size: 28px; /* close, menu trigger */
+  /* Call bar (components.css "Call bar"); phone sizes are set there, up to 40rem */
+  --ds-callbar-height: 56px;
+  --ds-callbar-pad: 8px; /* at the ends */
+  --ds-callbar-gap: 12px;
+  --ds-pill-height: 92px; /* at least; grows with large text */
+  --ds-pill-lines: 2.25rem; /* name + state word under a circle, 36px at 16px text */
+  --ds-pill-min-width: 224px; /* room for three circles; none on a phone */
+  --ds-pill-rise: 0px; /* worked out in .ds-callbar-stand from --ds-pill-lines */
+  --ds-pill-pad: 16px;
+  --ds-pill-gap: 12px;
+  --ds-presence-size: 56px; /* circle of one person */
+  --ds-ring-width: 2px; /* turning arc; 4px on a person's circle */
+  --ds-voice-level: 0; /* 0…1, set by setVoiceLevel(): the dot grows with the voice */
+  --ds-round-size: 44px;
+  --ds-round-big-size: 92px; /* Call */
+  --ds-round-hold-size: 76px; /* Hold to talk */
+  --ds-shadow-pill: 0 1px 5px rgb(0 0 0 / 0.16);
+  --ds-color-round-hover: light-dark(#e5e7eb, #404040); /* grey circle */
+  /* Big Call button: line, icon and its touch label (13.6px text: 5.0 / 9.2 on white / box) */
+  --ds-color-round-call: light-dark(#15803d, #4ade80);
+  --ds-color-round-call-hover-bg: light-dark(#dcfce7, #14532d);
+  --ds-color-round-call-hover-icon: light-dark(#111827, #ffffff);
   --ds-opacity-disabled: 0.45;
   --ds-radius-panel: var(--ds-radius-xl); /* framed box, e.g. the chat */
 }
@@ -198,6 +220,7 @@
   --ds-color-tab-hover-text: var(--ds-color-text-secondary);
   --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
   --ds-color-tab-selected-bg: var(--ds-color-bg-active);
+  --ds-color-pill-border: var(--ds-color-border-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -665,6 +688,59 @@
     svg.append(path);
     return svg;
   }
+  // src/js/call-bar.ts
+  var HIDDEN = "hidden";
+  function owner(target, root) {
+    for (let el = target instanceof Element ? target : null;el && root.contains(el); ) {
+      if (el instanceof HTMLElement && el.querySelector(":scope > .ds-bubble"))
+        return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function bindBubbles(root) {
+    let hovered = null;
+    const reset = (el) => {
+      if (el?.dataset.dsBubble === HIDDEN)
+        delete el.dataset.dsBubble;
+    };
+    const onOver = (e) => {
+      const el = owner(e.target, root);
+      if (el !== hovered) {
+        reset(hovered);
+        hovered = el;
+      }
+    };
+    const onLeave = () => {
+      reset(hovered);
+      hovered = null;
+    };
+    const onFocusOut = (e) => reset(owner(e.target, root));
+    const onKey = (e) => {
+      if (e.key !== "Escape")
+        return;
+      for (const el of [hovered, owner(document.activeElement, root)]) {
+        if (el && el.dataset.dsBubble !== "shown")
+          el.dataset.dsBubble = HIDDEN;
+      }
+    };
+    root.addEventListener("pointerover", onOver);
+    root.addEventListener("pointerleave", onLeave);
+    root.addEventListener("focusout", onFocusOut);
+    document.addEventListener("keydown", onKey);
+    return {
+      destroy() {
+        root.removeEventListener("pointerover", onOver);
+        root.removeEventListener("pointerleave", onLeave);
+        root.removeEventListener("focusout", onFocusOut);
+        document.removeEventListener("keydown", onKey);
+      }
+    };
+  }
+  function setVoiceLevel(presence, level) {
+    const v = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;
+    presence.style.setProperty("--ds-voice-level", String(v));
+  }
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
   function group(name) {
@@ -734,6 +810,13 @@
     panel.append(frag);
     panel.querySelectorAll(".ds-switch").forEach((s) => bindSwitch(s));
     panel.querySelectorAll(".ds-tabs").forEach((t) => bindTabs(t));
+    panel.querySelectorAll("[data-icon]").forEach((slot) => {
+      slot.replaceWith(createIcon(slot.dataset.icon));
+    });
+    panel.querySelectorAll("[data-demo-level]").forEach((c) => {
+      setVoiceLevel(c, Number(c.dataset.demoLevel));
+    });
+    bindBubbles(panel);
     panel.querySelectorAll("[data-icons]").forEach((box) => {
       for (const name of Object.keys(icons)) {
         const row = document.createElement("div");
