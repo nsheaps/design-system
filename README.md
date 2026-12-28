@@ -14,8 +14,10 @@ First version: quick, not complete. See [What's not here yet](#whats-not-here-ye
 | `src/components.css`  | Class-based styles for the parts (`.ds-*`)                                          |
 | `src/js/*.ts`         | Behaviour: switch, tabs, menu, toasts, settings window, theme (`src/js/index.ts`)   |
 | `demo/index.html`     | Every token and part in light and dark, side by side. Open it straight from a file. |
+| `demo/stories.ts`     | Builds the demo: a list to jump to each part, its example and its code to copy      |
 | `demo/demo.bundle.js` | Built demo script (committed so the page opens from a file without a build step)    |
 | `test/parts.test.ts`  | Vitest + jsdom tests for keyboard/ARIA behaviour and token coverage                 |
+| `test/demo.test.ts`   | Fails when a part in `src/` has no example on the demo page                         |
 
 ### Tokens
 
@@ -154,6 +156,18 @@ bun run check        # format:check + lint + typecheck + test
 bun run format       # prettier --write
 bun run build:demo   # rebuild demo/demo.bundle.js after changing src/js or demo/demo.ts
 ```
+
+### Demo page
+
+Each part is one `<section data-part="…" data-title="…">` in the `<template id="parts">` of
+`demo/index.html`. The page shows it in light and dark, and shows the section's own markup as
+the code, so the two cannot differ. `data-js` names the script functions the part uses (shown
+as an import line), `data-note` adds a line of text, and `data-code="none"` hides the code
+(token lists). A link to one part is the page address with `#` and the part's id.
+
+A new part needs a section there: `test/demo.test.ts` fails when a `.ds-` class or a script
+export has no example. `.github/workflows/pages.yaml` can put the page on GitHub Pages; it
+is off until the repository variable `PAGES_ENABLED` is `true` and is only started by hand.
 
 TypeScript is pinned to 6.x because typescript-eslint does not support TypeScript 7 yet.
 
