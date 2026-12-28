@@ -55,6 +55,7 @@ that match Cept, so the parts work without the look too.
 | Theme                               | `applyTheme()`                                                           | `settings/useTheme.ts`                                                                                                          |
 | Call controls, status text          | `.ds-btn--call`, `--hangup`, `--control`, `--talk`, `.ds-status`         | new, for the voice call page; `aria-pressed="true"` inverts `--control` (Unmute) and `--talk` (held)                            |
 | Framed box                          | `.ds-panel`                                                              | new, for the frame around the call page's chat                                                                                  |
+| Icons                               | `.ds-icon`, `createIcon(name)`, `iconMarkup(name)`, `icons`              | Material Symbols (Outlined, filled, 24px), Apache 2.0; `pushToTalk` is a stand-in                                               |
 
 The values match Cept's computed styles (light and dark, including hover). The parts need
 `box-sizing: border-box`, which Cept gets from Tailwind's reset; `components.css` sets it on
@@ -172,13 +173,18 @@ TypeScript is pinned to 6.x because typescript-eslint does not support TypeScrip
 
 - Task list (pending / running / done), asked for by the voice call page.
 - The rest of Cept: sidebar, editor, command palette, search, database views, git UI.
-- Icons beyond the inline close "×".
+- A proper push-to-talk icon (`pushToTalk` only holds the place; three Material candidates are in `icons`).
 - Visual regression tests; tests run in jsdom only (no real-browser keyboard or screen
   reader runs), and `<dialog>` behaviour is not unit-tested because jsdom lacks it.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Parts are taken from Cept, which carries this notice:
+MIT, see [LICENSE](LICENSE). The icon shapes in `src/js/icons.ts` (all but `pushToTalk`)
+are copied unchanged from [Material Symbols](https://github.com/google/material-design-icons),
+Copyright Google, under the Apache License 2.0, see
+[LICENSE-material-symbols](LICENSE-material-symbols).
+
+Parts are taken from Cept, which carries this notice:
 
 ```
 MIT License

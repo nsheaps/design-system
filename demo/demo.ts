@@ -9,6 +9,9 @@ import {
   bindSettingsDialog,
   bindSwitch,
   bindTabs,
+  createIcon,
+  type IconName,
+  icons,
   initToasts,
   showToast,
   showUpdateToast,
@@ -77,6 +80,16 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
 
   panel.querySelectorAll<HTMLElement>('.ds-switch').forEach((s) => bindSwitch(s));
   panel.querySelectorAll<HTMLElement>('.ds-tabs').forEach((t) => bindTabs(t));
+  panel.querySelectorAll<HTMLElement>('[data-icons]').forEach((box) => {
+    for (const name of Object.keys(icons) as IconName[]) {
+      const row = document.createElement('div');
+      row.className = 'demo-token';
+      const code = document.createElement('code');
+      code.textContent = name;
+      row.append(createIcon(name), code);
+      box.append(row);
+    }
+  });
   panel.querySelectorAll<HTMLElement>('[data-menu-trigger]').forEach((trigger) => {
     const menu = panel.querySelector<HTMLElement>(`#${trigger.getAttribute('aria-controls')}`);
     if (menu)

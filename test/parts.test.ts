@@ -1,6 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bindMenu, bindSwitch, bindTabs, createSwitch, showToast } from '../src/js/index';
+import {
+  bindMenu,
+  bindSwitch,
+  bindTabs,
+  createIcon,
+  createSwitch,
+  iconMarkup,
+  icons,
+  type IconName,
+  showToast,
+} from '../src/js/index';
 
 const key = (el: Element, k: string) =>
   el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
@@ -267,5 +277,36 @@ describe('looks/call.css', () => {
       talking: 'light-dark(#0b6b30, #58d17c)',
       working: 'light-dark(#3559c7, #92acff)',
     });
+  });
+});
+
+describe('icons', () => {
+  const names = Object.keys(icons) as IconName[];
+
+  it('makes a hidden, currentColor-ready svg for every icon', () => {
+    for (const name of names) {
+      const svg = createIcon(name);
+      expect(svg.getAttribute('class')).toBe('ds-icon');
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+      expect(svg.getAttribute('viewBox')).toBe(icons[name].viewBox);
+      expect(svg.querySelector('path')!.getAttribute('d')).toBe(icons[name].d);
+    }
+  });
+
+  it('gives the same shape as markup', () => {
+    document.body.innerHTML = iconMarkup('micOff');
+    const svg = document.querySelector('svg')!;
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    expect(svg.querySelector('path')!.getAttribute('d')).toBe(icons.micOff.d);
+  });
+
+  it('uses the Material Symbols grid for all but the push-to-talk stand-in', () => {
+    const own = names.filter((n) => icons[n].viewBox !== '0 -960 960 960');
+    expect(own).toEqual(['pushToTalk']);
+  });
+
+  it('fills icons with the text colour', () => {
+    const css = readFileSync('src/components.css', 'utf8');
+    expect(css).toMatch(/\.ds-icon\s*\{[^}]*fill:\s*currentColor/);
   });
 });
