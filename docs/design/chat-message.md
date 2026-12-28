@@ -62,7 +62,9 @@ The user on 28 December 2026, 12:16 (relayed): "inline code to have a different 
 - **Text:** berry, `--ds-color-code`. Green already means "speaking", and a plain red looks like an error.
 - **Outline:** grey, `--ds-color-code-border`, at 3:1 or more on a message. In dark it is lighter than the message, as a darker grey couldn't be seen.
 - **In a link** the code keeps the link's colour. Code blocks aren't changed.
-- The contrast is calculated, not yet measured in a browser.
+- Measured in Chrome's pictures: text 7.9 in light, 6.1 or more in dark.
+
+**A second user is coming:** the project GitHub 2 is to use this design system too (the user, 28 December, 12:47, relayed). So names and parts here stay free of what belongs to the call page alone. Nothing is built for it yet.
 
 ## The parts and their states
 
