@@ -74,6 +74,7 @@ export function bindMenu(
 
   const onTriggerClick = (): void => (isOpen() ? close() : open());
   const onTriggerKey = (e: KeyboardEvent): void => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return; // leave browser and system shortcuts alone
     // Enter/Space reach onTriggerClick as a native button click, so they are not handled
     // here (handling them too would open then close the menu in Firefox).
     if (e.key === 'ArrowDown') {
@@ -93,6 +94,7 @@ export function bindMenu(
   };
 
   const onMenuKey = (e: KeyboardEvent): void => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     const list = items();
     const i = list.indexOf(document.activeElement as HTMLElement);
     switch (e.key) {

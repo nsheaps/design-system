@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/js/index.ts",
     "./tokens.css": "./src/tokens.css",
-    "./components.css": "./src/components.css"
+    "./components.css": "./src/components.css",
+    "./looks/call.css": "./src/looks/call.css"
   },
   "scripts": {
     "build:demo": "bun build demo/demo.ts --format=iife --target=browser --outfile=demo/demo.bundle.js",

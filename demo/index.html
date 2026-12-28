@@ -6,6 +6,7 @@
     <title>nsheaps design system</title>
     <link rel="stylesheet" href="../src/tokens.css" />
     <link rel="stylesheet" href="../src/components.css" />
+    <link rel="stylesheet" href="../src/looks/call.css" />
     <link rel="stylesheet" href="demo.css" />
     <script defer src="demo.bundle.js"></script>
   </head>
@@ -26,6 +27,18 @@
     <main class="demo-columns">
       <section class="demo-panel ds light" aria-label="Light theme" data-panel="light"></section>
       <section class="demo-panel ds dark" aria-label="Dark theme" data-panel="dark"></section>
+      <section
+        class="demo-panel ds light"
+        aria-label="Call look, light"
+        data-panel="call-light"
+        data-ds-look="call"
+      ></section>
+      <section
+        class="demo-panel ds dark"
+        aria-label="Call look, dark"
+        data-panel="call-dark"
+        data-ds-look="call"
+      ></section>
     </main>
 
     <!-- Cloned into each panel by demo.ts; "X-" in ids is replaced per panel. -->
@@ -67,6 +80,20 @@
         <button type="button" class="ds-btn ds-btn--hangup">Hang up</button>
         <span class="ds-status">Connecting…</span>
       </div>
+      <div class="demo-row">
+        <button type="button" class="ds-btn ds-btn--control" aria-pressed="false">Mute</button>
+        <button type="button" class="ds-btn ds-btn--control" aria-pressed="true">Unmute</button>
+        <button type="button" class="ds-btn ds-btn--control">Play sound</button>
+      </div>
+      <div class="demo-row">
+        <button type="button" class="ds-btn ds-btn--talk" aria-pressed="false">Hold to talk</button>
+      </div>
+      <div class="demo-row">
+        <button type="button" class="ds-btn ds-btn--talk" aria-pressed="true">
+          Let go when you are done
+        </button>
+      </div>
+      <div class="ds-panel demo-panel-sample">A framed box (.ds-panel), e.g. around the chat</div>
 
       <h2 class="demo-h2">Sliding switch</h2>
       <label class="ds-setting-row">

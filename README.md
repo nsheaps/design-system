@@ -12,6 +12,7 @@ First version: quick, not complete. See [What's not here yet](#whats-not-here-ye
 | --------------------- | ----------------------------------------------------------------------------------- |
 | `src/tokens.css`      | Design tokens as CSS custom properties (`--ds-*`), light and dark                   |
 | `src/components.css`  | Class-based styles for the parts (`.ds-*`)                                          |
+| `src/looks/call.css`  | The call look: the old voice call page's colours, type and controls (opt-in)        |
 | `src/js/*.ts`         | Behaviour: switch, tabs, menu, toasts, settings window, theme (`src/js/index.ts`)   |
 | `demo/index.html`     | Every token and part in light and dark, side by side. Open it straight from a file. |
 | `demo/demo.bundle.js` | Built demo script (committed so the page opens from a file without a build step)    |
@@ -30,20 +31,30 @@ First version: quick, not complete. See [What's not here yet](#whats-not-here-ye
 shows both side by side. `applyTheme('dark' | 'light' | 'system')` sets the class for you.
 Needs a browser with `light-dark()` (Chrome/Edge 123+, Firefox 120+, Safari 17.5+).
 
+**Looks**: a look changes the token values but keeps the names. Cept's look is the default.
+`src/looks/call.css` is the old voice call page (agent-workspace, wish 227): green main
+colour, filled red Hang up, page `#f3f5f4` / `#111816`, text 17px, controls 52px high with
+12px corners, a 3px blue focus ring, 44px icon buttons. Load it after `tokens.css` and set
+`data-ds-look="call"` on `<html>` or any element; it nests and works with light and dark.
+The call page's own tokens (`--ds-color-call*`, `--ds-color-hangup*`, `--ds-color-state-*`,
+`--ds-color-ring-*`, `--ds-control-*`, `--ds-talk-*`) are in `tokens.css` with defaults
+that match Cept, so the parts work without the look too.
+
 ### Parts and where they come from in Cept
 
-| Part                                | Classes / function                                               | Cept source                                                                                                                     |
-| ----------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Tokens                              | `tokens.css`                                                     | `packages/ui/src/styles/globals.css` (Tailwind entry) and the hard-coded values in `packages/ui/src/components/*/*-styles.css`  |
-| Update toast                        | `.ds-update-toast`, `showUpdateToast(version)`                   | `packages/web/src/UpdateToast.tsx`                                                                                              |
-| Toasts (info/success/warning/error) | `.ds-toast*`, `showToast(text, { type })`                        | `packages/ui/src/components/shared/Toast.tsx`, `shared/toast-styles.css`                                                        |
-| Settings window, tabs on the left   | `.ds-dialog*`, `.ds-tabs`, `.ds-tab`, `bindSettingsDialog()`     | `packages/ui/src/components/settings/SettingsModal.tsx`, `settings/settings-styles.css`                                         |
-| Tabs                                | `bindTabs(tablist)`                                              | same (`.cept-settings-tabs`)                                                                                                    |
-| Sliding switch, setting row         | `.ds-switch`, `.ds-setting-row`, `bindSwitch()`/`createSwitch()` | `settings/SettingsModal.tsx` (`.cept-settings-switch`, `.cept-settings-toggle-row`)                                             |
-| Buttons                             | `.ds-btn` + `--primary`, `--danger`, `--ghost`, `--icon`         | `settings/settings-styles.css` (`.cept-settings-action-btn`, `-danger-btn`, `-close`), `app-menu/app-menu-styles.css` (trigger) |
-| Menu                                | `.ds-menu*`, `.ds-badge`, `bindMenu(trigger, menu)`              | `packages/ui/src/components/app-menu/` (`app-menu-styles.css`)                                                                  |
-| Theme                               | `applyTheme()`                                                   | `settings/useTheme.ts`                                                                                                          |
-| Call / hang-up buttons, status text | `.ds-btn--call`, `.ds-btn--hangup`, `.ds-status`                 | new, for the voice call page, built from the same tokens                                                                        |
+| Part                                | Classes / function                                                       | Cept source                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Tokens                              | `tokens.css`                                                             | `packages/ui/src/styles/globals.css` (Tailwind entry) and the hard-coded values in `packages/ui/src/components/*/*-styles.css`  |
+| Update toast                        | `.ds-update-toast`, `showUpdateToast(version)`                           | `packages/web/src/UpdateToast.tsx`                                                                                              |
+| Toasts (info/success/warning/error) | `.ds-toast*`, `showToast(text, { type })`                                | `packages/ui/src/components/shared/Toast.tsx`, `shared/toast-styles.css`                                                        |
+| Settings window, tabs on the left   | `.ds-dialog*`, `.ds-tabs`, `.ds-tab`, `bindSettingsDialog()`             | `packages/ui/src/components/settings/SettingsModal.tsx`, `settings/settings-styles.css`                                         |
+| Tabs                                | `bindTabs(tablist)`                                                      | same (`.cept-settings-tabs`)                                                                                                    |
+| Sliding switch, setting row         | `.ds-switch`, `.ds-setting-row`, `bindSwitch()`/`createSwitch()`         | `settings/SettingsModal.tsx` (`.cept-settings-switch`, `.cept-settings-toggle-row`)                                             |
+| Buttons                             | `.ds-btn` + `--primary`, `--danger`, `--ghost`, `--icon`, `--icon-boxed` | `settings/settings-styles.css` (`.cept-settings-action-btn`, `-danger-btn`, `-close`), `app-menu/app-menu-styles.css` (trigger) |
+| Menu                                | `.ds-menu*`, `.ds-badge`, `bindMenu(trigger, menu)`                      | `packages/ui/src/components/app-menu/` (`app-menu-styles.css`)                                                                  |
+| Theme                               | `applyTheme()`                                                           | `settings/useTheme.ts`                                                                                                          |
+| Call controls, status text          | `.ds-btn--call`, `--hangup`, `--control`, `--talk`, `.ds-status`         | new, for the voice call page; `aria-pressed="true"` inverts `--control` (Unmute) and `--talk` (held)                            |
+| Framed box                          | `.ds-panel`                                                              | new, for the frame around the call page's chat                                                                                  |
 
 The values match Cept's computed styles (light and dark, including hover). The parts need
 `box-sizing: border-box`, which Cept gets from Tailwind's reset; `components.css` sets it on

@@ -41,6 +41,29 @@ describe('tabs', () => {
       <div id="p1"></div><div id="p2"></div><div id="p3"></div>`;
   });
 
+  it('leaves keys with Alt, Ctrl or Cmd to the browser', () => {
+    document.body.innerHTML = `
+      <div role="tablist" id="tl">
+        <button role="tab" aria-controls="p1">A</button>
+        <button role="tab" aria-controls="p2">B</button>
+      </div>
+      <div role="tabpanel" id="p1"></div><div role="tabpanel" id="p2"></div>`;
+    bindTabs(document.getElementById('tl')!);
+    const a = document.querySelector<HTMLElement>('[role="tab"]')!;
+    a.focus();
+    for (const mod of ['altKey', 'ctrlKey', 'metaKey']) {
+      const ev = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true,
+        [mod]: true,
+      });
+      a.dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(a);
+    }
+  });
+
   it('selects the first tab, shows only its panel, roving tabindex', () => {
     bindTabs(document.querySelector('.ds-tabs')!);
     const tabs = document.querySelectorAll<HTMLElement>('[role="tab"]');
@@ -204,5 +227,45 @@ describe('tokens.css', () => {
     const comp = readFileSync('src/components.css', 'utf8');
     const used = new Set(Array.from(comp.matchAll(/var\((--ds-[\w-]+)/g), (m) => m[1]));
     expect([...used].filter((u) => !defined.has(u))).toEqual([]);
+  });
+});
+
+describe('looks/call.css', () => {
+  const defined = new Set(
+    Array.from(readFileSync('src/tokens.css', 'utf8').matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1]),
+  );
+  const look = readFileSync('src/looks/call.css', 'utf8');
+  it('only sets tokens that tokens.css defines', () => {
+    const set = Array.from(look.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1]);
+    expect(set.length).toBeGreaterThan(30);
+    expect(set.filter((t) => !defined.has(t))).toEqual([]);
+  });
+  it('gives every colour a light and a dark value, except the switch', () => {
+    const colours = Array.from(look.matchAll(/(--ds-color-[\w-]+)\s*:\s*([^;]+);/g));
+    const single = colours.filter(
+      ([, , v]) => !/^light-dark\(|^transparent$/.test((v ?? '').trim()),
+    );
+    expect(single.map(([, n]) => n)).toEqual(['--ds-color-switch-on']);
+  });
+  it('has the old page values for the key colours (wish 227)', () => {
+    const value = (name: string) =>
+      new RegExp(`${name}:\\s*([^;]+);`).exec(look)?.[1]?.replace(/\s+/g, ' ').trim();
+    expect({
+      page: value('--ds-color-bg-page'),
+      text: value('--ds-color-text'),
+      accent: value('--ds-color-accent'),
+      hangup: value('--ds-color-hangup'),
+      focus: value('--ds-color-focus'),
+      talking: value('--ds-color-state-talking'),
+      working: value('--ds-color-state-working'),
+    }).toEqual({
+      page: 'light-dark(#f3f5f4, #111816)',
+      text: 'light-dark(#17211e, #e8eeec)',
+      accent: 'light-dark(#0b6b50, #5fd0ab)',
+      hangup: 'light-dark(#b3261e, #ff8f85)',
+      focus: 'light-dark(#3559c7, #92acff)',
+      talking: 'light-dark(#0b6b30, #58d17c)',
+      working: 'light-dark(#3559c7, #92acff)',
+    });
   });
 });
