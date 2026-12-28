@@ -835,14 +835,13 @@
 }
 
 /* Code within a line: a colour of its own and an outline, no second grey behind it. A code block stays as it
- * is. Nothing is added above and below, so lines don't move apart; when it wraps, each line has a closed outline. */
+ * is. When it wraps, the box stays open at that side, without outline and rounding, so that it looks continued on
+ * the next line. */
 .ds-msg :not(pre) > code {
-  padding-inline: 0.25em;
+  padding: 2px 0.25em;
   color: var(--ds-color-code);
   border: 1px solid var(--ds-color-code-border);
   border-radius: var(--ds-radius-sm);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 /* In a link it keeps the link's colour, or nobody sees that it can be pressed */
 .ds-msg a code {

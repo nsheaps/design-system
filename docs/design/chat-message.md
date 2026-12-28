@@ -61,6 +61,7 @@ The user on 28 December 2026, 12:16 (relayed): "inline code to have a different 
 
 - **Text:** berry, `--ds-color-code`. Green already means "speaking", and a plain red looks like an error.
 - **Outline:** grey, `--ds-color-code-border`, at 3:1 or more on a message. In dark it is lighter than the message, as a darker grey couldn't be seen.
+- **Room:** 2px above and below. **Where it wraps,** the box has no outline and no rounding at that side, so that it looks continued on the next line (asked for on 28 December, 13:17, relayed).
 - **In a link** the code keeps the link's colour. Code blocks aren't changed.
 - Measured in Chrome's pictures: text 7.9 in light, 6.1 or more in dark.
 
