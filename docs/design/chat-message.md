@@ -2,7 +2,7 @@
 
 Design notes for the chat message of the call page (nsheaps/agent-workspace). The user asked for these notes on 26 December 2026, 08:12: "every page that you design, I want to see wireframes and designs and like your thought and research process into how you design the page so that you can update it over time".
 
-The design is the demo page (`demo/index.html`, sections "Chat messages" and "Time of a message"). Open it from a file, in light and dark and in the call look. **Nobody has looked at it in a browser yet** (26 December 2026). Pictures follow when the Mac is free.
+The design is the demo page (`demo/index.html`, sections "Chat messages" and "Time of a message"). Open it from a file, in light and dark and in the call look. **Nobody has looked at it in a browser yet** (28 December 2026). Pictures follow when the Mac is free.
 
 ## What was asked
 
@@ -37,14 +37,35 @@ All three show the kind as an icon and a word in the name line ("ðŸŽ™ said" / "â
 
 Each is drawn at 360 px with short and long messages, a run of three from the same person, and both sides.
 
-|                     | Where the time is                                                                         | Room it takes                                                        | Notes                                                                                                                 |
-| ------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **1 (recommended)** | inside the box, after the last line, with the said/typed icon; the name only once per run | none when the last line has room, else one short line inside the box | the time stays a link and shows its seconds in its title; the icon keeps the kind visible in a run without name lines |
-| 2                   | in the name line, once per run                                                            | one line per run                                                     | later messages in a run have no time; on a phone there is no hover to show it                                         |
-| 3                   | beside the box, in the gutter                                                             | width, not height                                                    | at 360 px the bubbles get narrower, and long messages get taller                                                      |
-| 4                   | today: a line above every message                                                         | one line per message                                                 | the baseline                                                                                                          |
+|                | Where the time is                                                                                                                                      | Room it takes               | Notes                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **1 (chosen)** | inside the box, with the said/typed icon; the name only once per run. **Since 28 December in the top corner** (below), before that after the last line | its width on the first line | the time stays a link and shows its seconds in its title; the icon keeps the kind visible in a run without name lines |
+| 2              | in the name line, once per run                                                                                                                         | one line per run            | later messages in a run have no time; on a phone there is no hover to show it                                         |
+| 3              | beside the box, in the gutter                                                                                                                          | width, not height           | at 360 px the bubbles get narrower, and long messages get taller                                                      |
+| 4              | today: a line above every message                                                                                                                      | one line per message        | the baseline                                                                                                          |
 
-**Recommendation: 1,** together with B. The name and "said/typed" line appears once per run, and the box carries the icon and the time.
+**The time moved to the top corner** (28 December 2026, 11:19, the user on page 1.1.8, relayed): "if my messages are in the right I want them floated to the top left so that the text flows around them but fills the box directly. I don't want them floating in the bottom right for yours you are on the left side so I want the time in the top right instead of the bottom right".
+
+- **Where:** at the start of the first line in the user's own messages, at its end in the others: always towards the middle of the chat. The text flows around it; the strip below the text is gone.
+- **How:** an empty place of the same width floats in front of the text (`data-stamp`, on the first paragraph, or on the bubble if it begins with something else). The real time stands behind the text in the markup and lies over that place. So a screen reader hears name, text, time; there is one link; and copied text has no time in it.
+- **The empty place must be lower than a line.** One pixel more, and the second line is moved in as well.
+- **Code, a table or a picture first:** the time gets a short line above. **A quote first, or a list in the user's own message:** it stands beside the time as a whole.
+- **"Words said"** stood in that corner. It is now beside the reply, at its first line.
+- Taken from what is built and tested in the call page ([agent-workspace#248](https://github.com/nsheaps/agent-workspace/pull/248), 1ceaf894). There a script sets the place's text; here it is an attribute, so a page needs no script for it.
+
+**Recommendation at the time: 1,** together with B. The name and "said/typed" line appears once per run, and the box carries the icon and the time.
+
+## Code within a line
+
+The user on 28 December 2026, 12:16 (relayed): "inline code to have a different color than the normal text for default printing green red something that makes it stick out" and "The gray is also basically the same as the messages, and that's fine, but give it an outline that is a darker gray."
+
+- **Text:** berry, `--ds-color-code`. Green already means "speaking", and a plain red looks like an error.
+- **Outline:** grey, `--ds-color-code-border`, at 3:1 or more on a message. In dark it is lighter than the message, as a darker grey couldn't be seen.
+- **Room:** 2px above and below. **Where it wraps,** the box has no outline and no rounding at that side, so that it looks continued on the next line (asked for on 28 December, 13:17, relayed).
+- **In a link** the code keeps the link's colour. Code blocks aren't changed.
+- Measured in Chrome's pictures: text 7.9 in light, 6.1 or more in dark.
+
+**A second user is coming:** the project GitHub 2 is to use this design system too (the user, 28 December, 12:47, relayed). So names and parts here stay free of what belongs to the call page alone. Nothing is built for it yet.
 
 ## The parts and their states
 
@@ -64,11 +85,11 @@ Each is drawn at 360 px with short and long messages, a run of three from the sa
 | A link led here                       | a 3 px frame for about 5 seconds                                                                                                                 | `highlightMessage(el)`                              |
 | The linked message isn't in this chat | one sentence in a small box                                                                                                                      | `.ds-msg-tip`                                       |
 
-**Keyboard and screen readers:** "Words said" is a real button with `aria-expanded`, and the focus stays on it. Where there is a mouse it is invisible until the message is hovered or the button has focus; where there is no mouse it is always shown at the same top right and tapped (44 px hit area). Mode "always": `data-ds-words="always"` on the `.ds-chat` keeps the words said open under every reply that has them and hides the button. The stop mark (a filled square) has hidden words ("you began to talk here"). The time inside the box has hidden words too ("said at").
+**Keyboard and screen readers:** "Words said" is a real button with `aria-expanded`, and the focus stays on it. Where there is a mouse it is invisible until the message is hovered or the button has focus; where there is no mouse it is always shown at the same place and tapped (44 px hit area). Mode "always": `data-ds-words="always"` on the `.ds-chat` keeps the words said open under every reply that has them and hides the button. The stop mark (a filled square) has hidden words ("you began to talk here"). The time inside the box has hidden words too ("said at").
 
 ## Open
 
-- The user hasn't chosen yet: B or another proposal; time idea 1 or another.
+- The user hasn't chosen yet: B or another proposal. For the time they named the place themselves (above).
 - Proposal 229 moves through the times with the arrow keys, as one Tab stop. That is page behaviour and isn't built here.
 - Per-person colours for names and bubbles (wishes 111, 197) stay the page's. `--ds-color-msg-said-bg` can be set per person.
 - Pictures of every idea, in light and dark, once the Mac is free.

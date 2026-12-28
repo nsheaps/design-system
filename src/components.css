@@ -638,6 +638,9 @@
 .ds-msg--agent {
   align-self: flex-start;
 }
+.ds-msg--agent:has(.ds-msg-words-btn) {
+  max-width: min(36rem, 88%, 100% - 40px); /* room for the button beside it */
+}
 .ds-msg-meta {
   display: flex;
   flex-wrap: wrap;
@@ -685,7 +688,7 @@
   overflow-wrap: anywhere;
   border: 1px solid transparent;
   border-radius: var(--ds-radius-msg);
-  display: flow-root; /* holds the floated time when it drops to its own line */
+  display: flow-root; /* holds the time's empty place */
 }
 .ds-msg-bubble > p {
   margin: 0;
@@ -730,12 +733,12 @@
   border-style: dashed;
 }
 
-/* "Words said": at the reply's top right, shown with the mouse or the focus;
+/* "Words said": beside the reply, at its first line (the time is in the corner), shown with the mouse or the focus;
  * always shown where there is no mouse (phones, tablets: the input decides, not the width). */
 .ds-msg-words-btn {
   position: absolute;
-  top: calc(-1 * var(--ds-space-3));
-  inset-inline-end: var(--ds-space-2);
+  top: 0;
+  inset-inline-start: calc(100% + var(--ds-space-1));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -758,7 +761,7 @@
 .ds-msg-words-btn[aria-expanded='true'] {
   color: var(--ds-color-text);
 }
-/* No mouse: always shown at the same top right, tapped; the hit area is 44px */
+/* No mouse: always shown at the same place, tapped; the hit area is 44px */
 @media (hover: none), (any-hover: none) {
   .ds-msg-words-btn {
     opacity: 1;
@@ -831,23 +834,88 @@
   display: none;
 }
 
-/* Time inside the box (recommended, docs/design/chat-message.md): at the end of the last
- * line when there is room, else on a line of its own. Carries the said/typed icon, so a
- * message keeps its kind even without the meta line. It is the link to the message;
- * put the time with seconds in its title. */
+/* Code within a line: a colour of its own and an outline, no second grey behind it. A code block stays as it
+ * is. When it wraps, the box stays open at that side, without outline and rounding, so that it looks continued on
+ * the next line. */
+.ds-msg :not(pre) > code {
+  padding: 2px 0.25em;
+  font-size: 0.9em; /* larger, the boxes of two lines would touch */
+  color: var(--ds-color-code);
+  border: 1px solid var(--ds-color-code-border);
+  border-radius: var(--ds-radius-sm);
+}
+/* In a link it keeps the link's colour, or nobody sees that it can be pressed */
+.ds-msg a code {
+  color: inherit;
+}
+
+/* Time in the box's top corner, on the first line, at the side of the middle of the chat: at the start
+ * in the user's own messages, at the end in the others (docs/design/chat-message.md). It stands behind
+ * the bubble in the markup, so it is heard after the text, and lies over an empty place that the text
+ * flows around. It carries the said/typed icon, so a message keeps its kind even without the meta line.
+ * It is the link to the message; put the time with seconds in its title. */
 .ds-msg-stamp {
-  float: inline-end;
+  position: absolute;
+  top: calc(var(--ds-space-2) + 1px); /* the bubble's padding and border */
+  inset-inline-end: calc(var(--ds-space-3) + 1px);
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 2px;
-  margin-block: 0.3em -0.25em;
-  margin-inline-start: var(--ds-space-3);
   font-size: var(--ds-text-xs);
-  font-style: normal;
-  line-height: 1.6;
+  line-height: var(--ds-leading-base);
   color: var(--ds-color-msg-muted);
   text-decoration: none;
   white-space: nowrap;
+  user-select: none; /* else it is copied with the text */
+}
+.ds-msg--user .ds-msg-stamp {
+  inset-inline: calc(var(--ds-space-3) + 1px) auto;
+}
+/* As high as the first line of the text, so both stand on the same line */
+.ds-msg-stamp::before {
+  content: '\200b';
+  width: 0;
+  margin-inline-end: -2px; /* takes back the gap */
+  font-size: var(--ds-text-base);
+}
+.ds-msg-stamp svg {
+  align-self: center;
+}
+/* The empty place. data-stamp holds the same time as the link and belongs on the first paragraph, or on
+ * the bubble if it begins with something else: only in one block with the text does it make a short
+ * message wide enough. Lower than a line, or the second one would be moved in as well. */
+.ds-msg-bubble[data-stamp]::before,
+.ds-msg-bubble [data-stamp]::before {
+  content: attr(data-stamp);
+  float: inline-end;
+  margin-inline-start: var(--ds-space-3);
+  font-size: var(--ds-text-xs);
+  font-style: normal;
+  line-height: 1;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.ds-msg--user .ds-msg-bubble[data-stamp]::before,
+.ds-msg--user .ds-msg-bubble [data-stamp]::before {
+  float: inline-start;
+  margin-inline: 0 var(--ds-space-3);
+}
+.ds-msg-body:has(.ds-msg-stamp svg) .ds-msg-bubble[data-stamp]::before,
+.ds-msg-body:has(.ds-msg-stamp svg) .ds-msg-bubble [data-stamp]::before {
+  padding-inline-start: 14px; /* the icon and its gap */
+}
+/* These can't flow around it: they begin below it, on a line of its own */
+.ds-msg-bubble[data-stamp] > :is(pre, table, img, figure) {
+  clear: both;
+}
+.ds-msg-bubble[data-stamp]:has(> :is(pre, table, img, figure):first-child)::before {
+  margin-block: 0.3em 0.6em;
+}
+/* These stand beside it as a whole, or their line and their points would lie under it */
+.ds-msg-bubble[data-stamp] > blockquote:first-child,
+.ds-msg--user .ds-msg-bubble[data-stamp] > :is(ul, ol):first-child {
+  display: flow-root;
+  margin-block-start: 0;
 }
 .ds-msg-stamp:hover {
   text-decoration: underline;
