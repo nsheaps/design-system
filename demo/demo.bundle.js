@@ -565,7 +565,7 @@
       node.textContent = text;
     return node;
   }
-  function preview(section, theme, fill) {
+  function preview(section, theme) {
     const part = section.dataset.part;
     const box = el("div", `demo-preview ds ${theme}`);
     box.setAttribute("role", "group");
@@ -580,7 +580,6 @@
       }
     });
     box.append(...Array.from(copy.childNodes));
-    fill(box, section);
     return box;
   }
   function codeBlock(label, text, onCopy) {
@@ -611,7 +610,7 @@
     const anchor = el("a", "demo-anchor", title);
     anchor.href = `#${id}`;
     h2.append(anchor);
-    const share = el("button", "ds-btn ds-btn--ghost demo-share", "Copy link");
+    const share = el("button", "ds-btn demo-share", "Copy link");
     share.type = "button";
     share.setAttribute("aria-label", `Copy link to ${title}`);
     share.addEventListener("click", () => opts.copy(opts.link(id), "Link"));
@@ -620,7 +619,7 @@
     if (section.dataset.note)
       article.append(el("p", "ds-setting-desc demo-note", section.dataset.note));
     const previews = el("div", "demo-previews");
-    previews.append(preview(section, "light", opts.fill), preview(section, "dark", opts.fill));
+    previews.append(preview(section, "light"), preview(section, "dark"));
     article.append(previews);
     if (section.dataset.code !== "none") {
       article.append(codeBlock("HTML", codeOf(section), (t) => opts.copy(t, "HTML")));
@@ -642,6 +641,9 @@
       main.append(story(section, opts));
     }
     nav.append(list);
+    sections.forEach((section) => {
+      main.querySelectorAll(`#${section.dataset.part} .demo-preview`).forEach((box) => opts.fill(box, section));
+    });
     return sections.map((s) => s.dataset.part);
   }
 

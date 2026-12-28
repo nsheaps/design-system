@@ -63,13 +63,19 @@ describe('stories', () => {
     const nav = document.createElement('nav');
     const main = document.createElement('main');
     document.body.append(nav, main);
+    const filled: HTMLElement[] = [];
     const ids = buildStories(template, nav, main, {
-      fill: () => {},
+      // The real fill finds panels by id, so each example must be in the page by then.
+      fill: (box) => {
+        expect(document.contains(box)).toBe(true);
+        filled.push(box);
+      },
       copy: () => {},
       link: (id) => `#${id}`,
     });
     expect(ids).toEqual(sections.map((s) => s.dataset.part));
     expect(nav.querySelectorAll('a')).toHaveLength(sections.length);
+    expect(filled).toHaveLength(sections.length * 2);
     for (const section of sections) {
       const story = main.querySelector<HTMLElement>(`#${section.dataset.part}`)!;
       expect(story.querySelector('.demo-preview.light')).not.toBeNull();

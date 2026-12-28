@@ -36,7 +36,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function preview(section: HTMLElement, theme: string, fill: Fill): HTMLElement {
+function preview(section: HTMLElement, theme: string): HTMLElement {
   const part = section.dataset.part!;
   const box = el('div', `demo-preview ds ${theme}`);
   box.setAttribute('role', 'group');
@@ -50,7 +50,6 @@ function preview(section: HTMLElement, theme: string, fill: Fill): HTMLElement {
     }
   });
   box.append(...Array.from(copy.childNodes));
-  fill(box, section);
   return box;
 }
 
@@ -90,7 +89,7 @@ function story(section: HTMLElement, opts: StoryOptions): HTMLElement {
   const anchor = el('a', 'demo-anchor', title);
   anchor.href = `#${id}`;
   h2.append(anchor);
-  const share = el('button', 'ds-btn ds-btn--ghost demo-share', 'Copy link');
+  const share = el('button', 'ds-btn demo-share', 'Copy link');
   share.type = 'button';
   share.setAttribute('aria-label', `Copy link to ${title}`);
   share.addEventListener('click', () => opts.copy(opts.link(id), 'Link'));
@@ -100,7 +99,7 @@ function story(section: HTMLElement, opts: StoryOptions): HTMLElement {
     article.append(el('p', 'ds-setting-desc demo-note', section.dataset.note));
 
   const previews = el('div', 'demo-previews');
-  previews.append(preview(section, 'light', opts.fill), preview(section, 'dark', opts.fill));
+  previews.append(preview(section, 'light'), preview(section, 'dark'));
   article.append(previews);
 
   if (section.dataset.code !== 'none') {
@@ -129,5 +128,11 @@ export function buildStories(
     main.append(story(section, opts));
   }
   nav.append(list);
+  // Wire up the examples only once they are in the page: parts find their panels by id.
+  sections.forEach((section) => {
+    main
+      .querySelectorAll<HTMLElement>(`#${section.dataset.part} .demo-preview`)
+      .forEach((box) => opts.fill(box, section));
+  });
   return sections.map((s) => s.dataset.part!);
 }
