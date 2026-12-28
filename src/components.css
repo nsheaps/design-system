@@ -1114,6 +1114,7 @@ button.ds-presence:focus-visible {
 /* The ball has the person's colour, the ring says how they stand. It is small when silent, it grows with the voice (--ds-voice-level 0…1, js setVoiceLevel) */
 .ds-presence-dot {
   width: 24%;
+  width: round(24%, 2px); /* whole pixels, or a small ball isn't round */
   aspect-ratio: 1;
   background: var(--ds-person-color);
   border-radius: var(--ds-radius-full);
@@ -1144,6 +1145,7 @@ button.ds-presence:focus-visible {
 }
 .ds-pill--tight .ds-presence-dot {
   width: 44%;
+  width: round(44%, 2px);
   scale: calc(1 + 0.9 * var(--ds-voice-level));
 }
 .ds-person:not(.ds-person--me) .ds-presence[data-state='muted'] > .ds-icon {
