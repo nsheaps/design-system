@@ -12,9 +12,11 @@ import {
   initToasts,
   showToast,
   showUpdateToast,
+  type SettingsDialogHandle,
   type Theme,
   type ToastType,
 } from '../src/js/index';
+import { buildStories } from './stories';
 
 const names = Array.from(
   new Set(Array.from(tokensCss.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1] as string)),
@@ -61,54 +63,73 @@ function tokenEl(name: string): HTMLElement {
   return row;
 }
 
-function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
-  const prefix = `${panel.dataset.panel}-`;
-  const frag = template.content.cloneNode(true) as DocumentFragment;
-  frag.querySelectorAll('*').forEach((el) => {
-    for (const attr of ['id', 'aria-controls', 'aria-labelledby', 'aria-describedby']) {
-      const val = el.getAttribute(attr);
-      if (val) el.setAttribute(attr, val.replace(/X-/g, prefix));
-    }
-  });
-  frag.querySelectorAll<HTMLElement>('[data-tokens]').forEach((box) => {
+function bindParts(root: HTMLElement): void {
+  root.querySelectorAll<HTMLElement>('[data-tokens]').forEach((box) => {
     names.filter((n) => group(n) === box.dataset.tokens).forEach((n) => box.append(tokenEl(n)));
   });
-  panel.append(frag);
-
-  panel.querySelectorAll<HTMLElement>('.ds-switch').forEach((s) => bindSwitch(s));
-  panel.querySelectorAll<HTMLElement>('.ds-tabs').forEach((t) => bindTabs(t));
-  panel.querySelectorAll<HTMLElement>('[data-menu-trigger]').forEach((trigger) => {
-    const menu = panel.querySelector<HTMLElement>(`#${trigger.getAttribute('aria-controls')}`);
+  root.querySelectorAll<HTMLElement>('.ds-switch').forEach((s) => bindSwitch(s));
+  root.querySelectorAll<HTMLElement>('.ds-tabs').forEach((t) => bindTabs(t));
+  root.querySelectorAll<HTMLElement>('[data-menu-trigger]').forEach((trigger) => {
+    const menu = root.querySelector<HTMLElement>(`#${trigger.getAttribute('aria-controls')}`);
     if (menu)
       bindMenu(trigger, menu, {
         onSelect: (item) => showToast(`Chose ${item.textContent?.trim()}`),
       });
   });
-  panel
+  root
     .querySelectorAll<HTMLElement>('[data-toast]')
     .forEach((b) =>
       b.addEventListener('click', () =>
         showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast as ToastType }),
       ),
     );
-  panel
+  root
     .querySelectorAll<HTMLElement>('[data-update-toast]')
     .forEach((b) => b.addEventListener('click', () => showUpdateToast('1.2.3')));
+  root
+    .querySelectorAll<HTMLElement>('[data-theme-set]')
+    .forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.themeSet as Theme)));
+  root
+    .querySelectorAll<HTMLElement>('[data-open-settings]')
+    .forEach((b) => b.addEventListener('click', () => settings?.open()));
+}
+
+let settings: SettingsDialogHandle | undefined;
+
+async function copy(text: string, what: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(`${what} copied`, { type: 'success' });
+  } catch {
+    // No clipboard (e.g. the page opened from a file): say where to copy from instead.
+    const how =
+      what === 'Link' ? `The link is ${text}` : `Select the ${what} box and copy it by hand.`;
+    showToast(`Could not copy. ${how}`, {
+      type: 'warning',
+    });
+  }
 }
 
 function main(): void {
   initToasts();
-  const template = document.getElementById('parts') as HTMLTemplateElement;
-  document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => fillPanel(p, template));
-
-  document
-    .querySelectorAll<HTMLElement>('[data-theme-set]')
-    .forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.themeSet as Theme)));
-
   const dialog = document.getElementById('settings') as HTMLDialogElement;
-  const settings = bindSettingsDialog(dialog);
+  settings = bindSettingsDialog(dialog);
   dialog.querySelectorAll<HTMLElement>('.ds-switch').forEach((s) => bindSwitch(s));
-  document.getElementById('open-settings')?.addEventListener('click', settings.open);
+  bindParts(document.querySelector<HTMLElement>('.demo-header')!);
+
+  buildStories(
+    document.getElementById('parts') as HTMLTemplateElement,
+    document.getElementById('parts-nav')!,
+    document.getElementById('stories')!,
+    {
+      fill: bindParts,
+      copy: (text, what) => void copy(text, what),
+      link: (id) => `${location.href.split('#')[0]}#${id}`,
+    },
+  );
+  // The stories are built after load, so the browser's own jump to #part missed them.
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView();
 }
 
 main();

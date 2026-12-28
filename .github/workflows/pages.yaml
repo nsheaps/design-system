@@ -1,0 +1,48 @@
+name: pages
+# Puts the demo page on GitHub Pages. Off until the owners decide to go online:
+# it runs only when started by hand, from main, AND the repository variable PAGES_ENABLED
+# is 'true',
+# and Pages itself must also be switched on in the repository settings.
+# When it is switched on, add `push: branches: [main]` here to keep the site current.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - name: Demo bundle is up to date
+        run: bun run build:demo && git diff --exit-code demo/demo.bundle.js
+      # The demo links ../src/*.css, so the site keeps the demo/ and src/ folders side by side.
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/src
+          cp demo/index.html demo/demo.css demo/demo.bundle.js -t _site/
+          cp src/tokens.css src/components.css -t _site/src/
+          sed -i 's#\.\./src/#src/#g' _site/index.html
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

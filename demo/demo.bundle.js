@@ -538,6 +538,115 @@
     el.classList.toggle("dark", theme === "dark");
     el.classList.toggle("light", theme === "light");
   }
+  // demo/stories.ts
+  var ID_ATTRS = ["id", "for", "aria-controls", "aria-labelledby", "aria-describedby"];
+  function codeOf(section) {
+    const html = section.innerHTML.replace(/X-/g, "");
+    const lines = html.split(`
+`);
+    while (lines.length && !lines[0].trim())
+      lines.shift();
+    while (lines.length && !lines[lines.length - 1].trim())
+      lines.pop();
+    const indents = lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length);
+    const cut = indents.length ? Math.min(...indents) : 0;
+    return lines.map((l) => l.slice(cut)).join(`
+`);
+  }
+  function importOf(section) {
+    const names = (section.dataset.js ?? "").split(/\s+/).filter(Boolean);
+    return names.length ? `import { ${names.join(", ")} } from '@nsheaps/design-system';` : "";
+  }
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className)
+      node.className = className;
+    if (text !== undefined)
+      node.textContent = text;
+    return node;
+  }
+  function preview(section, theme) {
+    const part = section.dataset.part;
+    const box = el("div", `demo-preview ds ${theme}`);
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", `${section.dataset.title}, ${theme}`);
+    const prefix = `${part}-${theme}-`;
+    const copy = section.cloneNode(true);
+    copy.querySelectorAll("*").forEach((node) => {
+      for (const attr of ID_ATTRS) {
+        const val = node.getAttribute(attr);
+        if (val)
+          node.setAttribute(attr, val.replace(/X-/g, prefix));
+      }
+    });
+    box.append(...Array.from(copy.childNodes));
+    return box;
+  }
+  function codeBlock(label, text, onCopy) {
+    const block = el("div", "demo-code");
+    const head = el("div", "demo-code-head");
+    head.append(el("span", "demo-code-label", label));
+    const copy = el("button", "ds-btn demo-copy", "Copy");
+    copy.type = "button";
+    copy.setAttribute("aria-label", `Copy ${label.toLowerCase()}`);
+    copy.addEventListener("click", () => onCopy(text));
+    head.append(copy);
+    const pre = el("pre", "demo-pre");
+    pre.tabIndex = 0;
+    pre.setAttribute("aria-label", label);
+    pre.append(el("code", "", text));
+    block.append(head, pre);
+    return block;
+  }
+  function story(section, opts) {
+    const id = section.dataset.part;
+    const title = section.dataset.title;
+    const article = el("article", "demo-story");
+    article.id = id;
+    article.setAttribute("aria-labelledby", `${id}-title`);
+    const head = el("div", "demo-story-head");
+    const h2 = el("h2", "demo-h2");
+    h2.id = `${id}-title`;
+    const anchor = el("a", "demo-anchor", title);
+    anchor.href = `#${id}`;
+    h2.append(anchor);
+    const share = el("button", "ds-btn demo-share", "Copy link");
+    share.type = "button";
+    share.setAttribute("aria-label", `Copy link to ${title}`);
+    share.addEventListener("click", () => opts.copy(opts.link(id), "Link"));
+    head.append(h2, share);
+    article.append(head);
+    if (section.dataset.note)
+      article.append(el("p", "ds-setting-desc demo-note", section.dataset.note));
+    const previews = el("div", "demo-previews");
+    previews.append(preview(section, "light"), preview(section, "dark"));
+    article.append(previews);
+    if (section.dataset.code !== "none") {
+      article.append(codeBlock("HTML", codeOf(section), (t) => opts.copy(t, "HTML")));
+    }
+    const js = importOf(section);
+    if (js)
+      article.append(codeBlock("Script", js, (t) => opts.copy(t, "Script")));
+    return article;
+  }
+  function buildStories(template, nav, main, opts) {
+    const sections = Array.from(template.content.querySelectorAll("section[data-part]"));
+    const list = el("ul", "demo-nav-list");
+    for (const section of sections) {
+      const item = el("li", "");
+      const a = el("a", "demo-nav-link", section.dataset.title);
+      a.href = `#${section.dataset.part}`;
+      item.append(a);
+      list.append(item);
+      main.append(story(section, opts));
+    }
+    nav.append(list);
+    sections.forEach((section) => {
+      main.querySelectorAll(`#${section.dataset.part} .demo-preview`).forEach((box) => opts.fill(box, section));
+    });
+    return sections.map((s) => s.dataset.part);
+  }
+
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
   function group(name) {
@@ -591,41 +700,50 @@
     row.append(code);
     return row;
   }
-  function fillPanel(panel, template) {
-    const prefix = `${panel.dataset.panel}-`;
-    const frag = template.content.cloneNode(true);
-    frag.querySelectorAll("*").forEach((el) => {
-      for (const attr of ["id", "aria-controls", "aria-labelledby", "aria-describedby"]) {
-        const val = el.getAttribute(attr);
-        if (val)
-          el.setAttribute(attr, val.replace(/X-/g, prefix));
-      }
-    });
-    frag.querySelectorAll("[data-tokens]").forEach((box) => {
+  function bindParts(root) {
+    root.querySelectorAll("[data-tokens]").forEach((box) => {
       names.filter((n) => group(n) === box.dataset.tokens).forEach((n) => box.append(tokenEl(n)));
     });
-    panel.append(frag);
-    panel.querySelectorAll(".ds-switch").forEach((s) => bindSwitch(s));
-    panel.querySelectorAll(".ds-tabs").forEach((t) => bindTabs(t));
-    panel.querySelectorAll("[data-menu-trigger]").forEach((trigger) => {
-      const menu = panel.querySelector(`#${trigger.getAttribute("aria-controls")}`);
+    root.querySelectorAll(".ds-switch").forEach((s) => bindSwitch(s));
+    root.querySelectorAll(".ds-tabs").forEach((t) => bindTabs(t));
+    root.querySelectorAll("[data-menu-trigger]").forEach((trigger) => {
+      const menu = root.querySelector(`#${trigger.getAttribute("aria-controls")}`);
       if (menu)
         bindMenu(trigger, menu, {
           onSelect: (item) => showToast(`Chose ${item.textContent?.trim()}`)
         });
     });
-    panel.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast })));
-    panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
+    root.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast })));
+    root.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
+    root.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.themeSet)));
+    root.querySelectorAll("[data-open-settings]").forEach((b) => b.addEventListener("click", () => settings?.open()));
+  }
+  var settings;
+  async function copy(text, what) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(`${what} copied`, { type: "success" });
+    } catch {
+      const how = what === "Link" ? `The link is ${text}` : `Select the ${what} box and copy it by hand.`;
+      showToast(`Could not copy. ${how}`, {
+        type: "warning"
+      });
+    }
   }
   function main() {
     initToasts();
-    const template = document.getElementById("parts");
-    document.querySelectorAll("[data-panel]").forEach((p) => fillPanel(p, template));
-    document.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.themeSet)));
     const dialog = document.getElementById("settings");
-    const settings = bindSettingsDialog(dialog);
+    settings = bindSettingsDialog(dialog);
     dialog.querySelectorAll(".ds-switch").forEach((s) => bindSwitch(s));
-    document.getElementById("open-settings")?.addEventListener("click", settings.open);
+    bindParts(document.querySelector(".demo-header"));
+    buildStories(document.getElementById("parts"), document.getElementById("parts-nav"), document.getElementById("stories"), {
+      fill: bindParts,
+      copy: (text, what) => void copy(text, what),
+      link: (id) => `${location.href.split("#")[0]}#${id}`
+    });
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target)
+      target.scrollIntoView();
   }
   main();
 })();
