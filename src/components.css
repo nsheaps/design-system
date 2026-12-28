@@ -832,7 +832,7 @@
   background: var(--ds-color-inverted-bg);
 }
 
-/* Speech bubble above a button, for the mouse and keyboard focus; not on touch screens.
+/* Speech bubble at a button or a person, for the mouse and keyboard focus; not on touch screens.
    Escape hides it (js bindBubbles). data-ds-bubble="shown" on the button keeps it shown.
    It repeats the button's aria-label, so it is aria-hidden. pointer-events: none, because a
    click on it would press the button it belongs to (docs/design/call-bar.md, open points). */
@@ -875,6 +875,32 @@
 [data-ds-pointer='touch'] :hover > .ds-bubble,
 [data-ds-bubble='hidden'] > .ds-bubble.ds-bubble {
   display: none;
+}
+
+/* With a mouse, the bubble of a round button stands below it. That of a person stays above: below the circle
+   stands what they do. */
+@media (hover: hover) {
+  .ds-round > .ds-bubble {
+    top: calc(100% + 5px);
+    bottom: auto;
+  }
+  .ds-round--hold > .ds-bubble {
+    top: 100%;
+  }
+  .ds-round > .ds-bubble::after {
+    top: auto;
+    bottom: 100%;
+    border-top: 0;
+    border-bottom: 6px solid var(--ds-color-inverted-bg);
+  }
+  /* Room for it below the bar, with a second line as "REC" has one */
+  .ds-callbar-stand {
+    padding-bottom: max(
+      calc(34px + var(--ds-pill-rise)),
+      calc((0.85rem + 0.75rem) * var(--ds-leading-base) + 22px),
+      calc(env(safe-area-inset-bottom) + 14px)
+    );
+  }
 }
 
 /* A second line in a bubble, such as a hint */

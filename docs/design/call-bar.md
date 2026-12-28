@@ -24,6 +24,8 @@ this page says something else further down, this section counts:
   page has to hide the less important one; that isn't part of this.
 - **Each person keeps their colour,** in the ball: six colours (`data-person="1"` to `"6"`), from the 7th person with a hole,
   from the 13th only a half (`data-mark="hole"`, `"half"`). The ring says how somebody stands, so colour is never alone.
+- **Bubbles below the buttons,** with a mouse, and the bar has the room for it below. A person's bubble stays above the circle. Asked for on 28 December, after the approval.
+- **Push to talk** is a switch in the three dots' menu, off at first and kept on the device. The bar has its button only when it's on. That is the page's part; nothing in here changes for it.
 - **"REC"** (`.ds-rec-sign`) between Hang up and the pill, with a second line in its bubble (`<small>`). How it looks while
   it records isn't here yet: the page doesn't record so far.
 
