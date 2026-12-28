@@ -1398,9 +1398,13 @@ span.ds-task-link {
 
 /* Space around the bar for what stands out of it (the pill, the big button) */
 .ds-callbar-stand {
+  /* How much the pill's text lines grew past their drawn 36px (large text): half of it
+     stands out above the bar, half below */
+  --ds-pill-rise: max(0px, calc((var(--ds-pill-lines) - 36px) / 2));
   display: grid;
   justify-items: center;
-  padding: 26px 6px 34px;
+  padding: calc(26px + var(--ds-pill-rise)) 6px
+    max(calc(34px + var(--ds-pill-rise)), calc(env(safe-area-inset-bottom) + 14px));
 }
 .ds-callbar {
   display: flex;
@@ -1513,7 +1517,7 @@ span.ds-task-link {
 [data-ds-pointer='touch'] .ds-round--big .ds-round-label {
   display: block;
 }
-/* Joining (aria-busy="true"): an arc turns on the line. It keeps turning with reduced
+/* Joining (aria-busy="true"): an amber arc turns on the line. It keeps turning with reduced
    motion, more slowly, because it says something is happening. */
 .ds-round--big[aria-busy='true']::after,
 .ds-presence[data-state='joining']::after {
@@ -1521,7 +1525,7 @@ span.ds-task-link {
   position: absolute;
   inset: calc(-1 * var(--ds-ring-width));
   border: var(--ds-ring-width) solid transparent;
-  border-top-color: var(--ds-color-round-call);
+  border-top-color: var(--ds-color-ring-waiting); /* amber: green means in the call */
   border-radius: inherit;
   animation: ds-turn 1s linear infinite;
 }
@@ -1615,12 +1619,15 @@ span.ds-task-link {
 }
 
 /* Pill with the people in the call; higher than the bar, it covers the bar's line */
+/* Height: the drawn 92px (82 on a phone), or circle + name + state word when text is large */
 .ds-pill {
   flex: none;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--ds-pill-gap);
-  height: var(--ds-pill-height);
+  min-width: var(--ds-pill-min-width); /* room for three circles: nothing moves as people join */
+  min-height: max(var(--ds-pill-height), calc(var(--ds-presence-size) + var(--ds-pill-lines)));
   padding: 0 var(--ds-pill-pad);
   background: var(--ds-color-bg);
   border: 1px solid var(--ds-color-pill-border);
@@ -1639,17 +1646,66 @@ span.ds-task-link {
 .ds-person--me {
   font-weight: var(--ds-weight-bold);
 }
-.ds-person-name {
-  max-width: calc(var(--ds-presence-size) + var(--ds-pill-gap));
+/* Name and state word may spill 8px past the circle on each side, so that "compacting"
+   and "restarting" fit in full even beside a 43px circle */
+.ds-person-name,
+.ds-person-state {
+  width: calc(var(--ds-presence-size) + 16px);
+  margin-inline: -8px;
   overflow: hidden;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* State word of an agent, below the name (people have none). data-state: idle, talking,
+   working, compacting, restarting, needs-you. The circle shows "joining" meanwhile. */
+.ds-person-state {
+  font-size: 0.65625rem; /* 10.5px */
+  font-style: italic;
+  font-weight: var(--ds-weight-normal);
+  color: var(--ds-color-state-idle);
+}
+.ds-person-state[data-state='talking'] {
+  color: var(--ds-color-state-talking);
+}
+.ds-person-state[data-state='working'] {
+  color: var(--ds-color-state-working);
+}
+.ds-person-state[data-state='compacting'],
+.ds-person-state[data-state='restarting'] {
+  color: var(--ds-color-state-waiting);
+}
+.ds-person-state[data-state='needs-you'],
+.ds-person-state[data-state='needs-user'] {
+  color: var(--ds-color-danger);
+}
+/* "+4": plain text, or a <button> (e.g. it opens the list of everyone) */
 .ds-pill-more {
   flex: none;
   min-width: 26px;
   font-weight: var(--ds-weight-semibold);
   text-align: center;
+}
+button.ds-pill-more {
+  min-width: 38px;
+  min-height: 44px;
+  padding: 0 var(--ds-space-1);
+  font: inherit;
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-color-text);
+  background: none;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  cursor: pointer;
+}
+button.ds-pill-more:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+@media (hover: hover) {
+  button.ds-pill-more:hover {
+    background: var(--ds-color-round-hover);
+  }
 }
 
 /* The circle of one person. data-state: in, talking, muted, chat, join, joining, waiting.
@@ -1689,9 +1745,8 @@ button.ds-presence:focus-visible {
   scale: calc(1 + 2 * var(--ds-voice-level));
   transition: scale var(--ds-duration-fast);
 }
-.ds-presence[data-state='muted'] .ds-presence-dot,
-.ds-presence[data-state='chat'] .ds-presence-dot,
-.ds-presence[data-state='join'] .ds-presence-dot {
+/* Only someone who can be heard has a dot */
+.ds-presence:not([data-state='in'], [data-state='talking']) .ds-presence-dot {
   display: none;
 }
 .ds-person--me .ds-presence[data-state='muted'] > .ds-icon {
@@ -1705,25 +1760,28 @@ button.ds-presence:focus-visible {
 .ds-presence[data-state='joining'] {
   border-color: var(--ds-color-ring-track);
 }
-.ds-presence[data-state='joining']::after {
-  border-top-color: var(--ds-color-ring-talking);
-}
 .ds-presence[data-state='waiting'] {
   color: var(--ds-color-ring-waiting);
   border-style: dotted;
   border-color: var(--ds-color-ring-waiting);
 }
 
-/* Phone (up to 40rem): smaller bar and pill; from three people smaller circles */
+/* Phone (up to 40rem): smaller bar and pill; from three people smaller circles.
+   :has(> :nth-child(3)) and :has(.ds-round--hold) count hidden elements too: take a hidden
+   person or button out of the page (or drop its class) rather than setting hidden. */
 @media (max-width: 40rem) {
   .ds-callbar-stand {
-    padding: 24px 6px 32px;
+    padding-top: calc(24px + var(--ds-pill-rise));
+    padding-bottom: max(calc(32px + var(--ds-pill-rise)), calc(env(safe-area-inset-bottom) + 14px));
   }
+  .ds-callbar-stand,
   .ds-callbar {
     --ds-callbar-height: 54px;
     --ds-callbar-gap: 5px;
     --ds-callbar-pad: 6px;
-    --ds-pill-height: 78px;
+    --ds-pill-height: 82px;
+    --ds-pill-lines: 2.125rem; /* 34px */
+    --ds-pill-min-width: 0;
     --ds-pill-pad: 11px;
     --ds-pill-gap: 8px;
     --ds-presence-size: 48px;

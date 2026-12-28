@@ -113,14 +113,17 @@
                   aria-label="docs, talking"
                   data-demo-level="0.6"
                   ><span class="ds-presence-dot"></span></span
-                ><span class="ds-person-name" aria-hidden="true">docs</span>
+                ><span class="ds-person-name" aria-hidden="true">docs</span
+                ><span class="ds-person-state" data-state="talking" aria-hidden="true"
+                  >talking</span
+                >
               </div>
               <div class="ds-person">
                 <span class="ds-presence" data-state="muted" role="img" aria-label="Sam, muted"
                   ><span data-icon="micOff"></span></span
                 ><span class="ds-person-name" aria-hidden="true">Sam</span>
               </div>
-              <span class="ds-pill-more">+2</span>
+              <button type="button" class="ds-pill-more" aria-label="2 more people">+2</button>
               <div class="ds-person ds-person--me">
                 <span class="ds-presence" data-state="in" role="img" aria-label="You, in the call"
                   ><span class="ds-presence-dot"></span></span
@@ -156,7 +159,10 @@
                   aria-label="docs, talking"
                   data-demo-level="0.6"
                   ><span class="ds-presence-dot"></span></span
-                ><span class="ds-person-name" aria-hidden="true">docs</span>
+                ><span class="ds-person-name" aria-hidden="true">docs</span
+                ><span class="ds-person-state" data-state="talking" aria-hidden="true"
+                  >talking</span
+                >
               </div>
               <div class="ds-person">
                 <span class="ds-presence" data-state="muted" role="img" aria-label="Sam, muted"
@@ -205,7 +211,10 @@
                   aria-label="docs, talking"
                   data-demo-level="0.6"
                   ><span class="ds-presence-dot"></span></span
-                ><span class="ds-person-name" aria-hidden="true">docs</span>
+                ><span class="ds-person-name" aria-hidden="true">docs</span
+                ><span class="ds-person-state" data-state="talking" aria-hidden="true"
+                  >talking</span
+                >
               </div>
               <div class="ds-person">
                 <span class="ds-presence" data-state="muted" role="img" aria-label="Sam, muted"
@@ -341,7 +350,8 @@
             aria-label="docs, talking"
             data-demo-level="0.6"
             ><span class="ds-presence-dot"></span></span
-          ><span class="ds-person-name" aria-hidden="true">docs</span>
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="talking" aria-hidden="true">talking</span>
         </div>
         <div class="ds-person">
           <span class="ds-presence" data-state="muted" role="img" aria-label="Sam, muted"
@@ -370,12 +380,62 @@
         <div class="ds-person">
           <span class="ds-presence" data-state="joining" role="img" aria-label="docs, joining"
             ><span class="ds-presence-dot"></span></span
-          ><span class="ds-person-name" aria-hidden="true">docs</span>
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="restarting" aria-hidden="true"
+            >restarting</span
+          >
         </div>
         <div class="ds-person">
           <span class="ds-presence" data-state="waiting" role="img" aria-label="docs, waiting"
             ><span class="ds-presence-dot"></span></span
-          ><span class="ds-person-name" aria-hidden="true">docs</span>
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="idle" aria-hidden="true">idle</span>
+        </div>
+      </div>
+
+      <p class="ds-status">
+        state words under an agent's name: idle, talking, working, compacting, restarting, needs you
+      </p>
+      <div class="demo-row demo-people">
+        <div class="ds-person">
+          <span class="ds-presence" data-state="in" role="img" aria-label="docs, idle"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="idle" aria-hidden="true">idle</span>
+        </div>
+        <div class="ds-person">
+          <span class="ds-presence" data-state="talking" role="img" aria-label="docs, talking"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="talking" aria-hidden="true">talking</span>
+        </div>
+        <div class="ds-person">
+          <span class="ds-presence" data-state="in" role="img" aria-label="docs, working"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="working" aria-hidden="true">working</span>
+        </div>
+        <div class="ds-person">
+          <span class="ds-presence" data-state="joining" role="img" aria-label="docs, compacting"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="compacting" aria-hidden="true"
+            >compacting</span
+          >
+        </div>
+        <div class="ds-person">
+          <span class="ds-presence" data-state="joining" role="img" aria-label="docs, restarting"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="restarting" aria-hidden="true"
+            >restarting</span
+          >
+        </div>
+        <div class="ds-person">
+          <span class="ds-presence" data-state="in" role="img" aria-label="docs, needs you"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span
+          ><span class="ds-person-state" data-state="needs-you" aria-hidden="true">needs you</span>
         </div>
       </div>
 

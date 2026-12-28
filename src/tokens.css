@@ -191,7 +191,10 @@
   --ds-callbar-height: 56px;
   --ds-callbar-pad: 8px; /* at the ends */
   --ds-callbar-gap: 12px;
-  --ds-pill-height: 88px;
+  --ds-pill-height: 92px; /* at least; grows with large text */
+  --ds-pill-lines: 2.25rem; /* name + state word under a circle, 36px at 16px text */
+  --ds-pill-min-width: 224px; /* room for three circles; none on a phone */
+  --ds-pill-rise: 0px; /* worked out in .ds-callbar-stand from --ds-pill-lines */
   --ds-pill-pad: 16px;
   --ds-pill-gap: 12px;
   --ds-presence-size: 56px; /* circle of one person */
