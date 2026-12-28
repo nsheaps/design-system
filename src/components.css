@@ -1059,6 +1059,12 @@ button.ds-presence:focus-visible {
   outline: var(--ds-focus-width) solid var(--ds-color-focus);
   outline-offset: var(--ds-focus-offset);
 }
+/* The soft ring under the mouse */
+@media (hover: hover) {
+  button.ds-presence:hover {
+    box-shadow: 0 0 0 4px var(--ds-color-round-hover);
+  }
+}
 /* At work: nine tenths of the ring, turning. Idle: the whole ring. */
 .ds-presence[data-working] {
   border-color: transparent;
@@ -1090,7 +1096,7 @@ button.ds-presence:focus-visible {
 }
 /* More people than colours: from the 7th the ball has a hole, from the 13th it is only a half */
 .ds-person[data-mark='hole'] .ds-presence-dot {
-  background: radial-gradient(circle, var(--ds-color-bg) 32%, var(--ds-person-color) 36%);
+  background: radial-gradient(circle, transparent 32%, var(--ds-person-color) 36%);
 }
 .ds-person[data-mark='half'] .ds-presence-dot {
   background: linear-gradient(90deg, var(--ds-person-color) 50%, transparent 0);

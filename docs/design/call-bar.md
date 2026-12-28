@@ -17,7 +17,8 @@ this page says something else further down, this section counts:
 - **The pill is as wide as the people in it.** "as people join, it should grow, and as people leave, it should shrink."
   `arrangeCircles()` does that. A page only says who is there; the user is always last.
 - **Too many for the screen:** the circles first get smaller (56 to 32px, 48 to 32 on a phone), then stand in up to four
-  rows (32 to 24px), and only then comes a number. `fitCircles()` works it out.
+  rows (32 to 24px), and only then comes a number. `fitCircles()` works it out. The page
+  chooses who keeps a circle: first whoever needs the user, then whoever is speaking.
 - **At work:** nine tenths of the ring, turning (`data-working`). **Idle:** the whole ring. Their words are only heard.
 - **Compacting, restarting, needs you:** a word on the pill's lower edge. Where two such words would touch each other, the
   page has to hide the less important one; that isn't part of this.
@@ -27,8 +28,8 @@ this page says something else further down, this section counts:
   it records isn't here yet: the page doesn't record so far.
 
 **Where it's from:** the call page's built and tested block, [agent-workspace#233](https://github.com/nsheaps/agent-workspace/pull/233)
-at f855fe07, and its calculation (`view-bar.ts`). **What differs from the page, on purpose:** the page still uses eight
-hues and follows with the six colours; classes such as `rows`, `tight`, `again`, `half`, `working` became
+at f855fe07, its calculation (`view-bar.ts`), and four small changes with the six colours,
+[agent-workspace#261](https://github.com/nsheaps/agent-workspace/pull/261) at 073d4dd8. **What differs from the page, on purpose:** classes such as `rows`, `tight`, `again`, `half`, `working` became
 `.ds-pill--rows`, `.ds-pill--tight`, `data-mark` and `data-working`; the bubbles at the bar's ends are found by their
 place, not by an id. A phone on its side stays the page's own.
 

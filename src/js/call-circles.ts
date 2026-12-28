@@ -168,12 +168,7 @@ export function arrangeCircles(list: HTMLElement, wanted: HTMLElement[], to: Fit
   // would lie over the buttons there, and a press on "Hang up" would open somebody's window. Above and
   // below, the words and bubbles stay.
   const clipPath = 'inset(-20rem 0)';
-  if (!hadRows && to.rows === 1)
-    list.animate(
-      [
-        { width: `${width}px`, clipPath },
-        { width: `${list.offsetWidth}px`, clipPath },
-      ],
-      MOVE,
-    );
+  // With several rows the width isn't animated, but the circles still come from where they were.
+  const [from, at] = [width, list.offsetWidth].map((one) => ({ clipPath, width: `${one}px` }));
+  list.animate(!hadRows && to.rows === 1 ? [from!, at!] : [{ clipPath }, { clipPath }], MOVE);
 }

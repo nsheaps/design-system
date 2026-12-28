@@ -871,11 +871,8 @@
       if (!wanted.includes(one))
         shrinkAway(list, one, from);
     const clipPath = "inset(-20rem 0)";
-    if (!hadRows && to.rows === 1)
-      list.animate([
-        { width: `${width}px`, clipPath },
-        { width: `${list.offsetWidth}px`, clipPath }
-      ], MOVE);
+    const [from, at] = [width, list.offsetWidth].map((one) => ({ clipPath, width: `${one}px` }));
+    list.animate(!hadRows && to.rows === 1 ? [from, at] : [{ clipPath }, { clipPath }], MOVE);
   }
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
