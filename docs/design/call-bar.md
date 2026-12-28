@@ -7,20 +7,45 @@ in nsheaps/agent-workspace (wish 339), with `parts.js` (`NEW`) as CSS. The first
 step (`step-1.md` there: the bar moves to the bottom middle) needs all of them except the
 button to hold in its "REC" state.
 
+## The approved state (28 December 2026)
+
+The user approved the call controls on 28 December ("I approve of those changes"). What changed since the first draft; where
+this page says something else further down, this section counts:
+
+- **Only circles in the pill.** The name is a bubble, with the mouse or the keyboard on the circle. The pill is 74px high
+  (66 on a phone), and without its text lines.
+- **The pill is as wide as the people in it.** "as people join, it should grow, and as people leave, it should shrink."
+  `arrangeCircles()` does that. A page only says who is there; the user is always last.
+- **Too many for the screen:** the circles first get smaller (56 to 32px, 48 to 32 on a phone), then stand in up to four
+  rows (32 to 24px), and only then comes a number. `fitCircles()` works it out.
+- **At work:** nine tenths of the ring, turning (`data-working`). **Idle:** the whole ring. Their words are only heard.
+- **Compacting, restarting, needs you:** a word on the pill's lower edge. Where two such words would touch each other, the
+  page has to hide the less important one; that isn't part of this.
+- **Each person keeps their colour,** in the ball: six colours (`data-person="1"` to `"6"`), from the 7th person with a hole,
+  from the 13th only a half (`data-mark="hole"`, `"half"`). The ring says how somebody stands, so colour is never alone.
+- **"REC"** (`.ds-rec-sign`) between Hang up and the pill, with a second line in its bubble (`<small>`). How it looks while
+  it records isn't here yet: the page doesn't record so far.
+
+**Where it's from:** the call page's built and tested block, [agent-workspace#233](https://github.com/nsheaps/agent-workspace/pull/233)
+at f855fe07, and its calculation (`view-bar.ts`). **What differs from the page, on purpose:** the page still uses eight
+hues and follows with the six colours; classes such as `rows`, `tight`, `again`, `half`, `working` became
+`.ds-pill--rows`, `.ds-pill--tight`, `data-mark` and `data-working`; the bubbles at the bar's ends are found by their
+place, not by an id. A phone on its side stays the page's own.
+
 ## What maps to what
 
-| Drawing                         | Here                                                                  |
-| ------------------------------- | --------------------------------------------------------------------- |
-| Bar, space around it            | `.ds-callbar`, `.ds-callbar-stand`                                    |
-| Small round button              | `.ds-round`                                                           |
-| Small, leaving the call         | `.ds-round--leave`                                                    |
-| Small, on (muted, push to talk) | `.ds-round[aria-pressed='true']`                                      |
-| Big (call)                      | `.ds-round--big`, label `.ds-round-label` (touch only)                |
-| To hold                         | `.ds-round--hold`, label `.ds-round-label`                            |
-| Speech bubble                   | `.ds-bubble` inside the button, `bindBubbles()` for Escape            |
-| Pill with circles               | `.ds-pill`, `.ds-person` (`--me`), `.ds-person-name`, `.ds-pill-more` |
-| The circle                      | `.ds-presence[data-state]`, `.ds-presence-dot`, `setVoiceLevel()`     |
-| Icons                           | `createIcon()` / `iconMarkup()` (PR #8)                               |
+| Drawing                         | Here                                                                                                       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Bar, space around it            | `.ds-callbar`, `.ds-callbar-stand`                                                                         |
+| Small round button              | `.ds-round`                                                                                                |
+| Small, leaving the call         | `.ds-round--leave`                                                                                         |
+| Small, on (muted, push to talk) | `.ds-round[aria-pressed='true']`                                                                           |
+| Big (call)                      | `.ds-round--big`, label `.ds-round-label` (touch only)                                                     |
+| To hold                         | `.ds-round--hold`, label `.ds-round-label`                                                                 |
+| Speech bubble                   | `.ds-bubble` inside the button, `bindBubbles()` for Escape                                                 |
+| Pill with circles               | `.ds-pill`, `.ds-person` (`--me`, `data-person`, `data-mark`), its name in a `.ds-bubble`, `.ds-pill-more` |
+| The circle                      | `.ds-presence[data-state]`, `.ds-presence-dot`, `setVoiceLevel()`                                          |
+| Icons                           | `createIcon()` / `iconMarkup()` (PR #8)                                                                    |
 
 Sizes are tokens (`--ds-callbar-*`, `--ds-pill-*`, `--ds-presence-size`, `--ds-round-*`),
 so a page can change one without new CSS. The phone sizes (up to 40rem) and "from three

@@ -635,7 +635,8 @@
 
 /* ---------- Call bar (new, not from Cept; agent-workspace call controls, wish 339) ----------
  * The bar at the bottom of the call page, with round buttons and the pill of people.
- * Design: docs/design/call-bar.md. Behaviour: js/call-bar.ts (bubbles, voice level).
+ * Design: docs/design/call-bar.md. Behaviour: js/call-bar.ts (bubbles, voice level),
+ * js/call-circles.ts (size and rows of the circles, coming and going).
  *
  *   <div class="ds-callbar-stand">
  *     <div class="ds-callbar" role="toolbar" aria-label="Call">
@@ -643,10 +644,10 @@
  *         <svg class="ds-icon">…</svg><span class="ds-bubble" aria-hidden="true">Hang up</span>
  *       </button>
  *       <div class="ds-pill" role="group" aria-label="In the call">
- *         <div class="ds-person"><span class="ds-presence" data-state="talking"
- *           role="img" aria-label="docs, talking"><span class="ds-presence-dot"></span></span>
- *           <span class="ds-person-name" aria-hidden="true">docs</span></div>
- *         <span class="ds-pill-more">+4</span>
+ *         <div class="ds-person" data-person="1"><button class="ds-presence" data-state="talking"
+ *           aria-label="docs, talking"><span class="ds-presence-dot"></span></button>
+ *           <span class="ds-bubble" aria-hidden="true">docs</span></div>
+ *         <button class="ds-pill-more" aria-label="4 more people">+4</button>
  *         <div class="ds-person ds-person--me">…</div>
  *       </div>
  *       <button class="ds-round" aria-label="Mute" aria-pressed="false">…</button>
@@ -658,12 +659,10 @@
 
 /* Space around the bar for what stands out of it (the pill, the big button) */
 .ds-callbar-stand {
-  /* How much the pill's text lines grew past their drawn 36px (large text): half of it
-     stands out above the bar, half below */
-  --ds-pill-rise: max(0px, calc((var(--ds-pill-lines) - 36px) / 2));
+  position: relative;
   display: grid;
   justify-items: center;
-  padding: calc(26px + var(--ds-pill-rise)) 6px
+  padding: calc(26px + var(--ds-pill-rise)) 8px
     max(calc(34px + var(--ds-pill-rise)), calc(env(safe-area-inset-bottom) + 14px));
 }
 .ds-callbar {
@@ -878,58 +877,110 @@
   display: none;
 }
 
-/* Pill with the people in the call; higher than the bar, it covers the bar's line */
-/* Height: the drawn 92px (82 on a phone), or circle + name + state word when text is large */
+/* A second line in a bubble, such as a hint */
+.ds-bubble > small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: var(--ds-weight-normal);
+}
+/* "REC" in a round button */
+.ds-rec-sign {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+/* Pill with the people in the call, only circles; higher than the bar, it covers the bar's line. It is as wide
+   as the circles in it and grows and shrinks with them (js/call-circles.ts). */
 .ds-pill {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: center; /* so nobody is pushed aside while it grows or shrinks */
   gap: var(--ds-pill-gap);
-  min-width: var(--ds-pill-min-width); /* room for three circles: nothing moves as people join */
-  min-height: max(var(--ds-pill-height), calc(var(--ds-presence-size) + var(--ds-pill-lines)));
+  box-sizing: border-box;
+  min-height: var(--ds-pill-height);
+  margin: 0;
   padding: 0 var(--ds-pill-pad);
+  list-style: none;
   background: var(--ds-color-bg);
   border: 1px solid var(--ds-color-pill-border);
   border-radius: var(--ds-radius-full);
   box-shadow: var(--ds-shadow-pill);
 }
+/* More people than one row holds */
+.ds-pill--rows {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding-block: 9px; /* ROWS_PAD in js/call-circles.ts */
+  border-radius: 28px;
+}
 .ds-person {
-  display: grid;
-  justify-items: center;
-  gap: 1px;
+  position: relative;
+  flex: none;
   width: var(--ds-presence-size);
-  font-size: 0.75rem;
-  line-height: 1.15;
   color: var(--ds-color-text);
 }
-.ds-person--me {
-  font-weight: var(--ds-weight-bold);
+.ds-person[data-person='1'] {
+  --ds-person-color: var(--ds-color-person-1);
 }
-/* Name and state word may spill 8px past the circle on each side, so that "compacting"
-   and "restarting" fit in full even beside a 43px circle */
-.ds-person-name,
-.ds-person-state {
-  width: calc(var(--ds-presence-size) + 16px);
-  margin-inline: -8px;
-  overflow: hidden;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.ds-person[data-person='2'] {
+  --ds-person-color: var(--ds-color-person-2);
 }
-/* State word of an agent, below the name (people have none). data-state: idle, talking,
-   working, compacting, restarting, needs-you. The circle shows "joining" meanwhile. */
+.ds-person[data-person='3'] {
+  --ds-person-color: var(--ds-color-person-3);
+}
+.ds-person[data-person='4'] {
+  --ds-person-color: var(--ds-color-person-4);
+}
+.ds-person[data-person='5'] {
+  --ds-person-color: var(--ds-color-person-5);
+}
+.ds-person[data-person='6'] {
+  --ds-person-color: var(--ds-color-person-6);
+}
+/* The name is a bubble, with the mouse or the keyboard on the circle. A long one goes on in a second line. */
+.ds-person > .ds-bubble {
+  width: max-content;
+  max-width: min(20rem, 60vw);
+  white-space: normal;
+}
+.ds-person:not([data-ds-bubble='hidden']):has(> .ds-presence:focus-visible) > .ds-bubble {
+  display: block;
+}
+/* Somebody who has left, until their circle has shrunk away */
+.ds-person[data-going] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+/* State word of an agent, on the pill's lower edge, so the circles stay in the middle and nothing moves.
+   data-state: idle, talking, working, compacting, restarting, needs-you. */
 .ds-person-state {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  translate: -50%;
+  padding: 0 6px;
   font-size: 0.65625rem; /* 10.5px */
   font-style: italic;
-  font-weight: var(--ds-weight-normal);
+  line-height: 15px;
+  white-space: nowrap;
   color: var(--ds-color-state-idle);
+  background: var(--ds-color-bg);
+  border: 1px solid var(--ds-color-pill-border);
+  border-radius: var(--ds-radius-full);
 }
-.ds-person-state[data-state='talking'] {
-  color: var(--ds-color-state-talking);
-}
-.ds-person-state[data-state='working'] {
-  color: var(--ds-color-state-working);
+.ds-person-state:empty {
+  display: none;
 }
 .ds-person-state[data-state='compacting'],
 .ds-person-state[data-state='restarting'] {
@@ -939,18 +990,30 @@
 .ds-person-state[data-state='needs-user'] {
   color: var(--ds-color-danger);
 }
+/* Only heard: the ring already shows these, and between rows a word has no room */
+.ds-person-state[data-state='idle'],
+.ds-person-state[data-state='talking'],
+.ds-person-state[data-state='working'],
+.ds-pill--rows .ds-person-state {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+}
 /* "+4": plain text, or a <button> (e.g. it opens the list of everyone) */
 .ds-pill-more {
   flex: none;
-  min-width: 26px;
+  width: var(--ds-presence-size);
+  font-size: 0.75rem;
   font-weight: var(--ds-weight-semibold);
   text-align: center;
 }
 button.ds-pill-more {
-  min-width: 38px;
-  min-height: 44px;
-  padding: 0 var(--ds-space-1);
-  font: inherit;
+  height: var(--ds-presence-size);
+  padding: 0;
+  font-family: inherit;
   font-weight: var(--ds-weight-semibold);
   color: var(--ds-color-text);
   background: none;
@@ -996,18 +1059,63 @@ button.ds-presence:focus-visible {
   outline: var(--ds-focus-width) solid var(--ds-color-focus);
   outline-offset: var(--ds-focus-offset);
 }
-/* The dot: small when silent, it grows with the voice (--ds-voice-level 0…1, js setVoiceLevel) */
+/* At work: nine tenths of the ring, turning. Idle: the whole ring. */
+.ds-presence[data-working] {
+  border-color: transparent;
+}
+.ds-presence[data-working]::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ds-ring-width));
+  border: var(--ds-ring-width) solid var(--ds-color-ring-talking);
+  border-radius: inherit;
+  -webkit-mask: conic-gradient(transparent 36deg, #000 0);
+  mask: conic-gradient(transparent 36deg, #000 0);
+  animation: ds-turn 2.4s linear infinite;
+  animation-delay: var(--ds-turning-since);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-presence[data-working]::after {
+    animation: none; /* the notch still says it */
+  }
+}
+/* The ball has the person's colour, the ring says how they stand. It is small when silent, it grows with the voice (--ds-voice-level 0…1, js setVoiceLevel) */
 .ds-presence-dot {
-  width: 22%;
+  width: 24%;
   aspect-ratio: 1;
-  background: currentColor;
+  background: var(--ds-person-color);
   border-radius: var(--ds-radius-full);
   scale: calc(1 + 2 * var(--ds-voice-level));
   transition: scale var(--ds-duration-fast);
 }
-/* Only someone who can be heard has a dot */
-.ds-presence:not([data-state='in'], [data-state='talking']) .ds-presence-dot {
+/* More people than colours: from the 7th the ball has a hole, from the 13th it is only a half */
+.ds-person[data-mark='hole'] .ds-presence-dot {
+  background: radial-gradient(circle, var(--ds-color-bg) 32%, var(--ds-person-color) 36%);
+}
+.ds-person[data-mark='half'] .ds-presence-dot {
+  background: linear-gradient(90deg, var(--ds-person-color) 50%, transparent 0);
+  box-shadow: inset 0 0 0 1px var(--ds-person-color);
+}
+/* No ball while a sign stands in the circle, or for someone who is only in the chat */
+.ds-presence:is([data-state='muted'], [data-state='chat'], [data-state='join']) .ds-presence-dot {
   display: none;
+}
+/* Small circles: a thinner ring, a larger ball, or its colour can't be told, and more room to hit them */
+.ds-pill--tight .ds-presence {
+  --ds-ring-width: 3px;
+}
+.ds-pill--tight .ds-presence::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+}
+.ds-pill--tight .ds-presence-dot {
+  width: 44%;
+  scale: calc(1 + 0.9 * var(--ds-voice-level));
+}
+.ds-person:not(.ds-person--me) .ds-presence[data-state='muted'] > .ds-icon {
+  color: var(--ds-person-color);
 }
 .ds-person--me .ds-presence[data-state='muted'] > .ds-icon {
   color: var(--ds-color-danger);
@@ -1026,41 +1134,57 @@ button.ds-presence:focus-visible {
   border-color: var(--ds-color-ring-waiting);
 }
 
-/* Phone (up to 40rem): smaller bar and pill; from three people smaller circles.
-   :has(> :nth-child(3)) and :has(.ds-round--hold) count hidden elements too: take a hidden
-   person or button out of the page (or drop its class) rather than setting hidden. */
+/* Phone (up to 40rem): smaller bar and pill. :has(> :nth-child(3)) counts hidden elements too: take a hidden
+   person out of the page rather than setting hidden. */
 @media (max-width: 40rem) {
   .ds-callbar-stand {
     padding-top: calc(24px + var(--ds-pill-rise));
     padding-bottom: max(calc(32px + var(--ds-pill-rise)), calc(env(safe-area-inset-bottom) + 14px));
   }
-  .ds-callbar-stand,
   .ds-callbar {
     --ds-callbar-height: 54px;
     --ds-callbar-gap: 5px;
     --ds-callbar-pad: 6px;
-    --ds-pill-height: 82px;
-    --ds-pill-lines: 2.125rem; /* 34px */
-    --ds-pill-min-width: 0;
-    --ds-pill-pad: 11px;
+    --ds-pill-height: 66px;
+    --ds-pill-pad: 10px;
     --ds-pill-gap: 8px;
     --ds-presence-size: 48px;
+    --ds-round-hold-size: 74px;
   }
-  .ds-pill:has(> :nth-child(3)) {
-    --ds-presence-size: 43px;
-    --ds-pill-pad: 8px;
-    --ds-pill-gap: 5px;
+  .ds-callbar:has(.ds-pill > :nth-child(3)) {
+    --ds-round-hold-size: 64px;
   }
-  .ds-callbar:has(.ds-round--hold) .ds-pill:has(> :nth-child(3)) {
-    --ds-presence-size: 38px;
+  /* At the ends of the bar a bubble in the middle would leave the screen */
+  .ds-callbar > :is(:first-child, :last-child) > .ds-bubble {
+    translate: none;
   }
-  .ds-callbar:has(.ds-pill > :nth-child(3)) .ds-round--hold {
-    --ds-round-hold-size: 68px;
+  .ds-callbar > :first-child > .ds-bubble {
+    left: 0;
+  }
+  .ds-callbar > :last-child > .ds-bubble {
+    right: 0;
+    left: auto;
+  }
+  .ds-callbar > :is(:first-child, :last-child) > .ds-bubble::after {
+    translate: none;
+  }
+  .ds-callbar > :first-child > .ds-bubble::after {
+    left: 16px;
+  }
+  .ds-callbar > :last-child > .ds-bubble::after {
+    right: 16px;
+    left: auto;
+  }
+}
+@media (max-width: 24rem) {
+  .ds-callbar {
+    --ds-callbar-gap: 3px;
+    --ds-round-hold-size: 64px;
   }
 }
 @media (max-width: 22rem) {
-  .ds-callbar .ds-round--hold {
-    --ds-round-hold-size: 64px;
+  .ds-callbar {
+    --ds-callbar-pad: 4px;
   }
 }
 

@@ -4,6 +4,9 @@
  */
 import tokensCss from '../src/tokens.css' with { type: 'text' };
 import {
+  arrangeCircles,
+  fitCircles,
+  roomForCircles,
   applyTheme,
   bindBubbles,
   bindMenu,
@@ -89,6 +92,7 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
     setVoiceLevel(c, Number(c.dataset.demoLevel));
   });
   bindBubbles(panel);
+  panel.querySelectorAll<HTMLElement>('[data-demo-crowd]').forEach((c) => bindCrowd(panel, c));
   panel.querySelectorAll<HTMLElement>('[data-icons]').forEach((box) => {
     for (const name of Object.keys(icons) as IconName[]) {
       const row = document.createElement('div');
@@ -116,6 +120,53 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
   panel
     .querySelectorAll<HTMLElement>('[data-update-toast]')
     .forEach((b) => b.addEventListener('click', () => showUpdateToast('1.2.3')));
+}
+
+/** A pill in which people come and go. The user is always last. */
+function bindCrowd(panel: HTMLElement, crowd: HTMLElement): void {
+  const pill = crowd.querySelector<HTMLElement>('.ds-pill')!;
+  const person = (n: number) => {
+    const seat = document.createElement('div');
+    seat.className = n ? 'ds-person' : 'ds-person ds-person--me';
+    seat.dataset.person = String((n % 6) + 1);
+    if (n >= 6) seat.dataset.mark = n >= 12 ? 'half' : 'hole';
+    const circle = document.createElement('button');
+    circle.type = 'button';
+    circle.className = 'ds-presence';
+    circle.dataset.state = 'in';
+    const name = document.createElement('span');
+    name.className = 'ds-bubble';
+    name.ariaHidden = 'true';
+    name.textContent = circle.ariaLabel = n ? `Person ${n}` : 'You';
+    const dot = document.createElement('span');
+    dot.className = 'ds-presence-dot';
+    circle.append(dot);
+    seat.append(circle, name);
+    return seat;
+  };
+  const [me, ...others] = [person(0), person(1), person(2)];
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'ds-pill-more';
+  const draw = () => {
+    const count = others.length + 1;
+    const to = fitCircles(count, roomForCircles(pill), matchMedia('(max-width: 40rem)').matches);
+    const left = count - to.places;
+    const seen = others.slice(0, left ? to.places - 2 : undefined);
+    more.textContent = `+${left + 1}`;
+    more.ariaLabel = `${left + 1} more people`;
+    arrangeCircles(pill, [...seen, ...(left ? [more] : []), me!], to);
+  };
+  panel.querySelector('[data-demo-come]')!.addEventListener('click', () => {
+    others.push(person(others.length + 1));
+    draw();
+  });
+  panel.querySelector('[data-demo-go]')!.addEventListener('click', () => {
+    others.pop();
+    draw();
+  });
+  addEventListener('resize', draw);
+  draw();
 }
 
 function main(): void {

@@ -175,13 +175,12 @@
   --ds-callbar-height: 56px;
   --ds-callbar-pad: 8px; /* at the ends */
   --ds-callbar-gap: 12px;
-  --ds-pill-height: 92px; /* at least; grows with large text */
-  --ds-pill-lines: 2.25rem; /* name + state word under a circle, 36px at 16px text */
-  --ds-pill-min-width: 224px; /* room for three circles; none on a phone */
-  --ds-pill-rise: 0px; /* worked out in .ds-callbar-stand from --ds-pill-lines */
-  --ds-pill-pad: 16px;
-  --ds-pill-gap: 12px;
-  --ds-presence-size: 56px; /* circle of one person */
+  --ds-pill-height: 74px; /* at least; more rows make it higher */
+  --ds-pill-rise: 0px; /* what several rows stand out above and below, set by sizePill() */
+  --ds-pill-pad: 14px;
+  --ds-pill-gap: 18px;
+  --ds-presence-size: 56px; /* circle of one person; sizePill() makes it smaller */
+  --ds-turning-since: 0s; /* negative: the ring of somebody at work goes on where it was */
   --ds-ring-width: 2px; /* turning arc; 4px on a person's circle */
   --ds-voice-level: 0; /* 0…1, set by setVoiceLevel(): the dot grows with the voice */
   --ds-round-size: 44px;
@@ -219,6 +218,14 @@
   --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
   --ds-color-tab-selected-bg: var(--ds-color-bg-active);
   --ds-color-pill-border: var(--ds-color-border-strong);
+  /* People in the call: each keeps their colour, in the circle and in the chat (data-person="1" to "6") */
+  --ds-person-color: currentColor;
+  --ds-color-person-1: light-dark(#858ae9, #777bc4);
+  --ds-color-person-2: light-dark(#6d177e, #e1aaed);
+  --ds-color-person-3: light-dark(#c96598, #af4d80);
+  --ds-color-person-4: light-dark(#383838, #a1a1a1);
+  --ds-color-person-5: light-dark(#8133d6, #9032f2);
+  --ds-color-person-6: light-dark(#0c665a, #87fae4);
 }
 
 @media (prefers-reduced-motion: reduce) {
