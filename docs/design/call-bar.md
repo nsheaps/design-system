@@ -25,7 +25,10 @@ this page says something else further down, this section counts:
 - **Each person keeps their colour,** in the ball: six colours (`data-person="1"` to `"6"`), from the 7th person with a hole,
   from the 13th only a half (`data-mark="hole"`, `"half"`). The ring says how somebody stands, so colour is never alone.
 - **Bubbles below the buttons,** with a mouse, and the bar has the room for it below. A person's bubble stays above the circle. Asked for on 28 December, after the approval.
-- **Push to talk** is a switch in the three dots' menu, off at first and kept on the device. The bar has its button only when it's on. That is the page's part; nothing in here changes for it.
+- **Push to talk** is a switch in the three dots' menu, off at first and kept on the device. When it's on, the hold button
+  stands in the place of Mute, and the bar has no other button for it. The switch is the page's part.
+- **"Hang up" and "Leave chat"** are two things in the same place: the first ends only the voice, the second leaves the
+  chat. The page has to ignore "Leave chat" for one second after hanging up, or a second press would leave the chat too.
 - **"REC"** (`.ds-rec-sign`) between Hang up and the pill, with a second line in its bubble (`<small>`). How it looks while
   it records isn't here yet: the page doesn't record so far.
 
@@ -37,18 +40,18 @@ place, not by an id. A phone on its side stays the page's own.
 
 ## What maps to what
 
-| Drawing                         | Here                                                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Bar, space around it            | `.ds-callbar`, `.ds-callbar-stand`                                                                         |
-| Small round button              | `.ds-round`                                                                                                |
-| Small, leaving the call         | `.ds-round--leave`                                                                                         |
-| Small, on (muted, push to talk) | `.ds-round[aria-pressed='true']`                                                                           |
-| Big (call)                      | `.ds-round--big`, label `.ds-round-label` (touch only)                                                     |
-| To hold                         | `.ds-round--hold`, label `.ds-round-label`                                                                 |
-| Speech bubble                   | `.ds-bubble` inside the button, `bindBubbles()` for Escape                                                 |
-| Pill with circles               | `.ds-pill`, `.ds-person` (`--me`, `data-person`, `data-mark`), its name in a `.ds-bubble`, `.ds-pill-more` |
-| The circle                      | `.ds-presence[data-state]`, `.ds-presence-dot`, `setVoiceLevel()`                                          |
-| Icons                           | `createIcon()` / `iconMarkup()` (PR #8)                                                                    |
+| Drawing                 | Here                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Bar, space around it    | `.ds-callbar`, `.ds-callbar-stand`                                                                         |
+| Small round button      | `.ds-round`                                                                                                |
+| Small, leaving the call | `.ds-round--leave`                                                                                         |
+| Small, on (muted)       | `.ds-round[aria-pressed='true']`                                                                           |
+| Big (call)              | `.ds-round--big`, label `.ds-round-label` (touch only)                                                     |
+| To hold                 | `.ds-round--hold`, label `.ds-round-label`                                                                 |
+| Speech bubble           | `.ds-bubble` inside the button, `bindBubbles()` for Escape                                                 |
+| Pill with circles       | `.ds-pill`, `.ds-person` (`--me`, `data-person`, `data-mark`), its name in a `.ds-bubble`, `.ds-pill-more` |
+| The circle              | `.ds-presence[data-state]`, `.ds-presence-dot`, `setVoiceLevel()`                                          |
+| Icons                   | `createIcon()` / `iconMarkup()` (PR #8)                                                                    |
 
 Sizes are tokens (`--ds-callbar-*`, `--ds-pill-*`, `--ds-presence-size`, `--ds-round-*`),
 so a page can change one without new CSS. The phone sizes (up to 40rem) and "from three
