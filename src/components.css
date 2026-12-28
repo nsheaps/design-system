@@ -1111,14 +1111,15 @@ button.ds-presence:focus-visible {
     animation: none; /* the notch still says it */
   }
 }
-/* The ball has the person's colour, the ring says how they stand. It is small when silent, it grows with the voice (--ds-voice-level 0…1, js setVoiceLevel) */
+/* The ball has the person's colour, the ring says how they stand. It is small when silent, it grows with the voice (--ds-voice-level 0…1, js setVoiceLevel).
+   Its box is as large as the circle and is only ever made smaller: a small box made larger also makes the browser's
+   rounding to whole pixels larger, and then the ball stands beside the middle. */
 .ds-presence-dot {
-  width: 24%;
-  width: round(24%, 2px); /* whole pixels, or a small ball isn't round */
+  width: 100%;
   aspect-ratio: 1;
   background: var(--ds-person-color);
   border-radius: var(--ds-radius-full);
-  scale: calc(1 + 3.1 * var(--ds-voice-level)); /* a loud voice fills the circle up to its ring */
+  scale: calc(var(--ds-ball-least) * (1 + var(--ds-ball-grows) * var(--ds-voice-level)));
   transition: scale var(--ds-duration-fast);
 }
 /* More people than colours: from the 7th the ball has a hole, from the 13th it is only a half */
@@ -1127,7 +1128,7 @@ button.ds-presence:focus-visible {
 }
 .ds-person[data-mark='half'] .ds-presence-dot {
   background: linear-gradient(90deg, var(--ds-person-color) 50%, transparent 0);
-  box-shadow: inset 0 0 0 1px var(--ds-person-color);
+  box-shadow: inset 0 0 0 calc(1px / var(--ds-ball-least)) var(--ds-person-color);
 }
 /* No ball while a sign stands in the circle, or for someone who is only in the chat */
 .ds-presence:is([data-state='muted'], [data-state='chat'], [data-state='join']) .ds-presence-dot {
@@ -1144,9 +1145,8 @@ button.ds-presence:focus-visible {
   border-radius: inherit;
 }
 .ds-pill--tight .ds-presence-dot {
-  width: 44%;
-  width: round(44%, 2px);
-  scale: calc(1 + 1.25 * var(--ds-voice-level));
+  --ds-ball-least: 0.44;
+  --ds-ball-grows: 1.25;
 }
 .ds-person:not(.ds-person--me) .ds-presence[data-state='muted'] > .ds-icon {
   color: var(--ds-person-color);

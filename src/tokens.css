@@ -183,6 +183,8 @@
   --ds-turning-since: 0s; /* negative: the ring of somebody at work goes on where it was */
   --ds-ring-width: 2px; /* turning arc; 4px on a person's circle */
   --ds-voice-level: 0; /* 0…1, set by setVoiceLevel(): the dot grows with the voice */
+  --ds-ball-least: 0.24; /* the silent ball, as a part of its circle; small circles: 0.44 */
+  --ds-ball-grows: 3.1; /* how much a loud voice adds: up to the ring; small circles: 1.25 */
   --ds-round-size: 44px;
   --ds-round-big-size: 92px; /* Call */
   --ds-round-hold-size: 76px; /* Hold to talk */
