@@ -1118,7 +1118,7 @@ button.ds-presence:focus-visible {
   aspect-ratio: 1;
   background: var(--ds-person-color);
   border-radius: var(--ds-radius-full);
-  scale: calc(1 + 2 * var(--ds-voice-level));
+  scale: calc(1 + 3.1 * var(--ds-voice-level)); /* a loud voice fills the circle up to its ring */
   transition: scale var(--ds-duration-fast);
 }
 /* More people than colours: from the 7th the ball has a hole, from the 13th it is only a half */
@@ -1146,7 +1146,7 @@ button.ds-presence:focus-visible {
 .ds-pill--tight .ds-presence-dot {
   width: 44%;
   width: round(44%, 2px);
-  scale: calc(1 + 0.9 * var(--ds-voice-level));
+  scale: calc(1 + 1.25 * var(--ds-voice-level));
 }
 .ds-person:not(.ds-person--me) .ds-presence[data-state='muted'] > .ds-icon {
   color: var(--ds-person-color);
