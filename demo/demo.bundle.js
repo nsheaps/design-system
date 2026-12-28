@@ -724,7 +724,8 @@
       await navigator.clipboard.writeText(text);
       showToast(`${what} copied`, { type: "success" });
     } catch {
-      showToast(`Could not copy. Select the ${what.toLowerCase()} and copy it by hand.`, {
+      const how = what === "Link" ? `The link is ${text}` : `Select the ${what} box and copy it by hand.`;
+      showToast(`Could not copy. ${how}`, {
         type: "warning"
       });
     }

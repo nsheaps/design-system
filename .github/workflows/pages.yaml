@@ -1,6 +1,7 @@
 name: pages
 # Puts the demo page on GitHub Pages. Off until the owners decide to go online:
-# it runs only when started by hand AND the repository variable PAGES_ENABLED is 'true',
+# it runs only when started by hand, from main, AND the repository variable PAGES_ENABLED
+# is 'true',
 # and Pages itself must also be switched on in the repository settings.
 # When it is switched on, add `push: branches: [main]` here to keep the site current.
 on:
@@ -12,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: vars.PAGES_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

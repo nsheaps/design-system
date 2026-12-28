@@ -102,7 +102,9 @@ async function copy(text: string, what: string): Promise<void> {
     showToast(`${what} copied`, { type: 'success' });
   } catch {
     // No clipboard (e.g. the page opened from a file): say where to copy from instead.
-    showToast(`Could not copy. Select the ${what.toLowerCase()} and copy it by hand.`, {
+    const how =
+      what === 'Link' ? `The link is ${text}` : `Select the ${what} box and copy it by hand.`;
+    showToast(`Could not copy. ${how}`, {
       type: 'warning',
     });
   }

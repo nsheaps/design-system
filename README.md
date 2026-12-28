@@ -163,7 +163,8 @@ Each part is one `<section data-part="…" data-title="…">` in the `<template 
 `demo/index.html`. The page shows it in light and dark, and shows the section's own markup as
 the code, so the two cannot differ. `data-js` names the script functions the part uses (shown
 as an import line), `data-note` adds a line of text, and `data-code="none"` hides the code
-(token lists). A link to one part is the page address with `#` and the part's id.
+(token lists). The code shown is under this repository's licence (LICENSE.md): it is
+there for the owner's own apps, not for copying into other products. A link to one part is the page address with `#` and the part's id.
 
 A new part needs a section there: `test/demo.test.ts` fails when a `.ds-` class or a script
 export has no example. `.github/workflows/pages.yaml` can put the page on GitHub Pages; it

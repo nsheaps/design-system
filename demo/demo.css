@@ -248,3 +248,7 @@ body {
   height: 280px;
   border: 1px solid var(--ds-color-border);
 }
+.demo-licence {
+  flex-basis: 100%;
+  margin: 0;
+}

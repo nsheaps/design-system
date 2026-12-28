@@ -1,27 +1,23 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildStories, codeOf } from '../demo/stories';
+import * as api from '../src/js/index';
 
 const page = readFileSync('demo/index.html', 'utf8');
 const doc = new DOMParser().parseFromString(page, 'text/html');
 const template = doc.getElementById('parts') as HTMLTemplateElement;
 const sections = Array.from(template.content.querySelectorAll<HTMLElement>('section[data-part]'));
-const examples = sections.map((s) => s.innerHTML).join('\n');
 const scripts = readdirSync('src/js')
   .filter((f) => f.endsWith('.ts'))
   .map((f) => readFileSync(`src/js/${f}`, 'utf8'))
   .join('\n');
 
-/** Names src/js/index.ts exports as values (types left out). */
-function runtimeExports(): string[] {
-  const index = readFileSync('src/js/index.ts', 'utf8');
-  return Array.from(index.matchAll(/export\s*\{([^}]*)\}/g)).flatMap((m) =>
-    m[1]!
-      .split(',')
-      .map((n) => n.trim())
-      .filter((n) => n && !n.startsWith('type ')),
-  );
-}
+/** Classes used in the examples, as exact names from class attributes. */
+const exampleClasses = new Set(
+  sections.flatMap((s) =>
+    Array.from(s.querySelectorAll('[class]')).flatMap((e) => Array.from(e.classList)),
+  ),
+);
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -31,14 +27,15 @@ describe('demo page covers every part', () => {
   it('every .ds- class in components.css has an example, or is made by a script part', () => {
     const css = readFileSync('src/components.css', 'utf8');
     const classes = new Set(Array.from(css.matchAll(/\.(ds-[\w-]+)/g), (m) => m[1]!));
+    // A class made by script is quoted whole in src/js (e.g. 'ds-toast-close').
     const missing = [...classes].filter(
-      (c) => !new RegExp(`\\b${c}\\b`).test(examples) && !scripts.includes(`'${c}'`),
+      (c) => !exampleClasses.has(c) && !new RegExp(`['"\` ]${c}['"\` ]`).test(scripts),
     );
     expect(missing).toEqual([]);
   });
 
   it('every script export is named by an example, and every name there exists', () => {
-    const exported = runtimeExports();
+    const exported = Object.keys(api);
     const named = sections.flatMap((s) => (s.dataset.js ?? '').split(/\s+/).filter(Boolean));
     expect(exported.filter((n) => !named.includes(n))).toEqual([]);
     expect(named.filter((n) => !exported.includes(n))).toEqual([]);
