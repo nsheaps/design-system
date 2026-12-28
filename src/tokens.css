@@ -141,7 +141,7 @@
   --ds-z-update-toast: 9999;
 
   /* ---------- Call page (new, not from Cept) ----------
-   * Defaults keep the look above; src/looks/call.css sets the old call page's values. */
+   * Defaults keep the look above; src/looks/call.css sets the values for calls. */
   --ds-color-call: #15803d; /* main action: Call, Hold to talk (white text 5:1) */
   --ds-color-call-hover: #166534;
   --ds-color-on-call: #ffffff;

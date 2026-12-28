@@ -1,7 +1,7 @@
 /**
  * Slider: a labelled native <input type="range"> with a visible value, words under both
  * ends, a mark for the default and "Back to the default". New (not in Cept), for the
- * call page's settings (agent-workspace wish 135, drawings settings-voice/-listening).
+ * call page's settings.
  *
  * Markup (ids are yours; see demo/index.html):
  *   <div class="ds-slider" data-default="1">
