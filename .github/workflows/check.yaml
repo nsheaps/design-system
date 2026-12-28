@@ -7,10 +7,19 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # LINUX_RUNNER is a repository variable; without it, GitHub's own runner is used.
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # ubuntu-latest has Node, which eslint, tsc and vitest run on; our own runner's image doesn't.
+      - name: Setup Node.js (own runner only)
+        if: runner.environment == 'self-hosted'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - run: bun install --frozen-lockfile
       - run: bun run check
       - name: Demo bundle is up to date
