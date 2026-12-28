@@ -208,6 +208,19 @@ describe('chat messages', () => {
     expect(css).toMatch(/\(hover: none\)[\s\S]*?\.ds-msg-words-btn::after \{[\s\S]*?inset: -6px/);
   });
 
+  it('keeps an empty place for every time in a box, with the same time, and the link behind the text', () => {
+    document.body.innerHTML = readFileSync('demo/index.html', 'utf8');
+    const parts = document.querySelector<HTMLTemplateElement>('template#parts')!;
+    const stamps = [...parts.content.querySelectorAll('.ds-msg-stamp')];
+    expect(stamps.length).toBeGreaterThan(0);
+    for (const stamp of stamps) {
+      const bubble = stamp.parentElement!.querySelector('.ds-msg-bubble')!;
+      const place = bubble.matches('[data-stamp]') ? bubble : bubble.querySelector('[data-stamp]')!;
+      expect(stamp.textContent).toContain(place.getAttribute('data-stamp'));
+      expect(bubble.compareDocumentPosition(stamp)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+  });
+
   it('opens and closes "Words said" with aria-expanded', () => {
     document.body.innerHTML = `
       <div class="ds-chat">

@@ -133,6 +133,16 @@ body {
   color: var(--ds-color-text-muted);
 }
 /* The time ideas at about a phone's width */
+.demo-chat blockquote {
+  margin: 0 0 var(--ds-space-1);
+  padding-inline-start: var(--ds-space-2);
+  border-inline-start: 3px solid var(--ds-color-border-strong);
+}
+.demo-chat pre {
+  margin: 0 0 var(--ds-space-1);
+  font-size: var(--ds-text-sm);
+  white-space: pre-wrap;
+}
 .demo-narrow {
   max-width: 360px;
 }
