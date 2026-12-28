@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Look, tokens and reusable no-React UI parts for nsheaps apps, taken from Cept.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE.md",
   "exports": {
     ".": "./src/js/index.ts",
     "./tokens.css": "./src/tokens.css",
