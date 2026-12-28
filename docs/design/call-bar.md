@@ -125,5 +125,11 @@ Tested in jsdom: Escape hides a bubble and the next focus or pointer move brings
 a bubble meant to stay shown stays; the voice level is kept between 0 and 1; the touch
 rules, the reduced-motion arc, the high-contrast lines, the big button's green, the state
 word colours, amber joining, the pill's growth, the safe area and the "+4" button's size
-exist in the CSS. Not looked at in a real browser yet, so no pictures and nothing measured on a
-device.
+exist in the CSS.
+
+Looked at in Chrome without a window on 28 December at bd02dd38, 1280, 390 and 320 px wide, with 3, 5, 9
+and 20 people: every circle is inside the pill and the bar inside its place. Not looked at: the pictures
+in light colours, the half ball from the 13th person, the soft ring under the mouse (added after it),
+Safari and real devices. In the demo, the wide bars are cut off at the right of their panel.
+
+**A second user is coming:** the project GitHub 2 is to use this design system too (the user, 28 December, 12:47, relayed). So names and parts here stay free of what belongs to the call page alone. Nothing is built for it yet.
