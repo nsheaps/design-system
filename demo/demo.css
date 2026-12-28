@@ -159,6 +159,10 @@ body {
   .demo-main {
     padding: 0 var(--ds-space-3) var(--ds-space-8);
   }
+  .demo-pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .demo-story {
     scroll-margin-top: 4rem;
   }

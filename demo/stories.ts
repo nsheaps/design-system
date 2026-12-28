@@ -57,7 +57,7 @@ function codeBlock(label: string, text: string, onCopy: (text: string) => void):
   const block = el('div', 'demo-code');
   const head = el('div', 'demo-code-head');
   head.append(el('span', 'demo-code-label', label));
-  const copy = el('button', 'ds-btn ds-btn--ghost demo-copy', 'Copy');
+  const copy = el('button', 'ds-btn demo-copy', 'Copy');
   copy.type = 'button';
   copy.setAttribute('aria-label', `Copy ${label.toLowerCase()}`);
   copy.addEventListener('click', () => onCopy(text));
