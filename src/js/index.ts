@@ -23,3 +23,5 @@ export {
   type ChoiceTexts,
 } from './choice-list';
 export { motionScale } from './motion';
+export { createIcon, iconMarkup, icons, type IconName, type IconShape } from './icons';
+export { bindBubbles, setVoiceLevel, type BubblesHandle } from './call-bar';

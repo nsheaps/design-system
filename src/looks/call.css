@@ -105,6 +105,15 @@
   --ds-color-tab-hover-bg: transparent;
   --ds-color-tab-selected-bg: light-dark(#ffffff, #1a2320);
   --ds-color-tab-selected-border: light-dark(#b9c4c0, #46534f);
+
+  /* Call bar (agent-workspace call controls, parts.md). Green line, red and quiet come from
+     the tokens above (ring, danger, text-muted); the big button keeps the drawing's green,
+     because the call look's ring green is 4.16:1 on white, too weak for its "Call" label. */
+  --ds-color-round-hover: light-dark(#e3e8e6, #35413d); /* icon on it 13.3 / 9.1 */
+  --ds-color-round-call: light-dark(#15803d, #4ade80);
+  --ds-color-round-call-hover-bg: light-dark(#bdebcf, #1f5a3a); /* icon on it 13.5 / 8.1 */
+  --ds-color-round-call-hover-icon: light-dark(#111827, #ffffff);
+  --ds-color-pill-border: light-dark(#b9c4c0, #7d8b86); /* stronger in dark: 5.1 on the page */
 }
 
 /* Windows 520px high or lower: the old controls were 44px */

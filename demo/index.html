@@ -95,6 +95,294 @@
       </div>
       <div class="ds-panel demo-panel-sample">A framed box (.ds-panel), e.g. around the chat</div>
 
+      <h2 class="demo-h2">Call bar</h2>
+      <p class="ds-status">the new call controls; drawn by the call page's designer</p>
+      <div class="demo-callbar" role="region" tabindex="0" aria-label="Bar, talking freely">
+        <div class="ds-callbar-stand">
+          <div class="ds-callbar" role="toolbar" aria-label="Call">
+            <button type="button" class="ds-round ds-round--leave" aria-label="Hang up">
+              <span data-icon="callEnd"></span
+              ><span class="ds-bubble" aria-hidden="true">Hang up</span>
+            </button>
+            <div class="ds-pill" role="group" aria-label="In the call">
+              <div class="ds-person">
+                <span
+                  class="ds-presence"
+                  data-state="talking"
+                  role="img"
+                  aria-label="docs, talking"
+                  data-demo-level="0.6"
+                  ><span class="ds-presence-dot"></span></span
+                ><span class="ds-person-name" aria-hidden="true">docs</span>
+              </div>
+              <div class="ds-person">
+                <span class="ds-presence" data-state="muted" role="img" aria-label="Sam, muted"
+                  ><span data-icon="micOff"></span></span
+                ><span class="ds-person-name" aria-hidden="true">Sam</span>
+              </div>
+              <span class="ds-pill-more">+2</span>
+              <div class="ds-person ds-person--me">
+                <span class="ds-presence" data-state="in" role="img" aria-label="You, in the call"
+                  ><span class="ds-presence-dot"></span></span
+                ><span class="ds-person-name" aria-hidden="true">You</span>
+              </div>
+            </div>
+            <button type="button" class="ds-round" aria-label="Mute" aria-pressed="false">
+              <span data-icon="micOff"></span
+              ><span class="ds-bubble" aria-hidden="true">Mute</span></button
+            ><button type="button" class="ds-round" aria-label="Push to talk" aria-pressed="false">
+              <span data-icon="pushToTalk"></span
+              ><span class="ds-bubble" aria-hidden="true">Push to talk</span></button
+            ><button type="button" class="ds-round" aria-label="Menu">
+              <span data-icon="moreVert"></span
+              ><span class="ds-bubble" aria-hidden="true">Menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-callbar" role="region" tabindex="0" aria-label="Bar, push to talk on">
+        <div class="ds-callbar-stand">
+          <div class="ds-callbar" role="toolbar" aria-label="Call">
+            <button type="button" class="ds-round ds-round--leave" aria-label="Hang up">
+              <span data-icon="callEnd"></span
+              ><span class="ds-bubble" aria-hidden="true">Hang up</span>
+            </button>
+            <div class="ds-pill" role="group" aria-label="In the call">
+              <div class="ds-person">
+                <span
+                  class="ds-presence"
+                  data-state="talking"
+                  role="img"
+                  aria-label="docs, talking"
+                  data-demo-level="0.6"
+                  ><span class="ds-presence-dot"></span></span
+                ><span class="ds-person-name" aria-hidden="true">docs</span>
+              </div>
+              <div class="ds-person">
+                <span class="ds-presence" data-state="muted" role="img" aria-label="Sam, muted"
+                  ><span data-icon="micOff"></span></span
+                ><span class="ds-person-name" aria-hidden="true">Sam</span>
+              </div>
+              <span class="ds-pill-more">+2</span>
+              <div class="ds-person ds-person--me">
+                <span class="ds-presence" data-state="in" role="img" aria-label="You, in the call"
+                  ><span class="ds-presence-dot"></span></span
+                ><span class="ds-person-name" aria-hidden="true">You</span>
+              </div>
+            </div>
+            <button type="button" class="ds-round ds-round--hold" aria-label="Hold to talk">
+              <span data-icon="mic"></span
+              ><span class="ds-round-label" aria-hidden="true">Hold</span></button
+            ><button type="button" class="ds-round" aria-label="Push to talk" aria-pressed="true">
+              <span data-icon="pushToTalk"></span
+              ><span class="ds-bubble" aria-hidden="true">Push to talk</span></button
+            ><button type="button" class="ds-round" aria-label="Menu">
+              <span data-icon="moreVert"></span
+              ><span class="ds-bubble" aria-hidden="true">Menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        class="demo-callbar"
+        role="region"
+        tabindex="0"
+        aria-label="Bar on a touch screen"
+        data-ds-pointer="touch"
+      >
+        <div class="ds-callbar-stand">
+          <div class="ds-callbar" role="toolbar" aria-label="Call">
+            <button type="button" class="ds-round ds-round--leave" aria-label="Hang up">
+              <span data-icon="callEnd"></span
+              ><span class="ds-bubble" aria-hidden="true">Hang up</span>
+            </button>
+            <div class="ds-pill" role="group" aria-label="In the call">
+              <div class="ds-person">
+                <span
+                  class="ds-presence"
+                  data-state="talking"
+                  role="img"
+                  aria-label="docs, talking"
+                  data-demo-level="0.6"
+                  ><span class="ds-presence-dot"></span></span
+                ><span class="ds-person-name" aria-hidden="true">docs</span>
+              </div>
+              <div class="ds-person">
+                <span class="ds-presence" data-state="muted" role="img" aria-label="Sam, muted"
+                  ><span data-icon="micOff"></span></span
+                ><span class="ds-person-name" aria-hidden="true">Sam</span>
+              </div>
+              <span class="ds-pill-more">+2</span>
+              <div class="ds-person ds-person--me">
+                <span class="ds-presence" data-state="in" role="img" aria-label="You, in the call"
+                  ><span class="ds-presence-dot"></span></span
+                ><span class="ds-person-name" aria-hidden="true">You</span>
+              </div>
+            </div>
+            <button type="button" class="ds-round" aria-label="Unmute" aria-pressed="true">
+              <span data-icon="micOff"></span
+              ><span class="ds-bubble" aria-hidden="true">Unmute</span></button
+            ><button type="button" class="ds-round" aria-label="Push to talk" aria-pressed="false">
+              <span data-icon="pushToTalk"></span
+              ><span class="ds-bubble" aria-hidden="true">Push to talk</span></button
+            ><button type="button" class="ds-round" aria-label="Menu">
+              <span data-icon="moreVert"></span
+              ><span class="ds-bubble" aria-hidden="true">Menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-callbar" role="region" tabindex="0" aria-label="Bar before the call">
+        <div class="ds-callbar-stand">
+          <div class="ds-callbar" role="toolbar" aria-label="Call">
+            <button type="button" class="ds-round" aria-label="Leave the room">
+              <span data-icon="logout"></span
+              ><span class="ds-bubble" aria-hidden="true">Leave the room</span>
+            </button>
+            <div class="ds-pill" role="group" aria-label="In the call">
+              <div class="ds-person">
+                <span
+                  class="ds-presence"
+                  data-state="chat"
+                  role="img"
+                  aria-label="Sam, only in the chat"
+                ></span
+                ><span class="ds-person-name" aria-hidden="true">Sam</span>
+              </div>
+              <div class="ds-person ds-person--me">
+                <button
+                  type="button"
+                  class="ds-presence"
+                  data-state="join"
+                  aria-label="Join the call"
+                >
+                  <span data-icon="call"></span></button
+                ><span class="ds-person-name" aria-hidden="true">You</span>
+              </div>
+            </div>
+            <button type="button" class="ds-round ds-round--big" aria-label="Call">
+              <span data-icon="call"></span
+              ><span class="ds-round-label" aria-hidden="true">Call</span
+              ><span class="ds-bubble" aria-hidden="true">Call</span></button
+            ><button type="button" class="ds-round" aria-label="Menu">
+              <span data-icon="moreVert"></span
+              ><span class="ds-bubble" aria-hidden="true">Menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="ds-status">
+        round buttons: small, leaving, on, switched off; big, joining; to hold, held
+      </p>
+      <div class="demo-row demo-rounds">
+        <button type="button" class="ds-round" aria-label="Room settings" data-ds-bubble="shown">
+          <span data-icon="moreVert"></span
+          ><span class="ds-bubble" aria-hidden="true">Room settings</span>
+        </button>
+        <button type="button" class="ds-round ds-round--leave" aria-label="Leave call">
+          <span data-icon="callEnd"></span
+          ><span class="ds-bubble" aria-hidden="true">Leave call</span>
+        </button>
+        <button type="button" class="ds-round" aria-label="Unmute" aria-pressed="true">
+          <span data-icon="micOff"></span><span class="ds-bubble" aria-hidden="true">Unmute</span>
+        </button>
+        <button type="button" class="ds-round" aria-label="Mute" disabled>
+          <span data-icon="micOff"></span><span class="ds-bubble" aria-hidden="true">Mute</span>
+        </button>
+        <button type="button" class="ds-round ds-round--big" aria-label="Call">
+          <span data-icon="call"></span><span class="ds-round-label" aria-hidden="true">Call</span
+          ><span class="ds-bubble" aria-hidden="true">Call</span>
+        </button>
+        <button type="button" class="ds-round ds-round--big" aria-label="Joining" aria-busy="true">
+          <span data-icon="call"></span>
+        </button>
+        <button type="button" class="ds-round ds-round--hold" aria-label="Hold to talk">
+          <span data-icon="mic"></span><span class="ds-round-label" aria-hidden="true">Hold</span>
+        </button>
+        <button
+          type="button"
+          class="ds-round ds-round--hold"
+          aria-label="Hold to talk"
+          aria-pressed="true"
+        >
+          <span data-icon="mic"></span><span class="ds-round-label" aria-hidden="true">Hold</span>
+        </button>
+      </div>
+      <div class="demo-row demo-rounds" data-ds-pointer="touch">
+        <button type="button" class="ds-round" aria-label="Room settings">
+          <span data-icon="moreVert"></span
+          ><span class="ds-bubble" aria-hidden="true">Room settings</span>
+        </button>
+        <button type="button" class="ds-round ds-round--leave" aria-label="Leave call">
+          <span data-icon="callEnd"></span
+          ><span class="ds-bubble" aria-hidden="true">Leave call</span>
+        </button>
+        <button type="button" class="ds-round ds-round--big" aria-label="Call">
+          <span data-icon="call"></span><span class="ds-round-label" aria-hidden="true">Call</span
+          ><span class="ds-bubble" aria-hidden="true">Call</span>
+        </button>
+        <span class="ds-status">the same on a touch screen</span>
+      </div>
+      <p class="ds-status">
+        circles: in the call, talking, muted, you muted, only in the chat, you to join, joining,
+        waiting
+      </p>
+      <div class="demo-row demo-people">
+        <div class="ds-person">
+          <span class="ds-presence" data-state="in" role="img" aria-label="Anna, in the call"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">Anna</span>
+        </div>
+        <div class="ds-person">
+          <span
+            class="ds-presence"
+            data-state="talking"
+            role="img"
+            aria-label="docs, talking"
+            data-demo-level="0.6"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span>
+        </div>
+        <div class="ds-person">
+          <span class="ds-presence" data-state="muted" role="img" aria-label="Sam, muted"
+            ><span data-icon="micOff"></span></span
+          ><span class="ds-person-name" aria-hidden="true">Sam</span>
+        </div>
+        <div class="ds-person ds-person--me">
+          <span class="ds-presence" data-state="muted" role="img" aria-label="You, muted"
+            ><span data-icon="micOff"></span></span
+          ><span class="ds-person-name" aria-hidden="true">You</span>
+        </div>
+        <div class="ds-person">
+          <span
+            class="ds-presence"
+            data-state="chat"
+            role="img"
+            aria-label="Sam, only in the chat"
+          ></span
+          ><span class="ds-person-name" aria-hidden="true">Sam</span>
+        </div>
+        <div class="ds-person ds-person--me">
+          <button type="button" class="ds-presence" data-state="join" aria-label="Join the call">
+            <span data-icon="call"></span></button
+          ><span class="ds-person-name" aria-hidden="true">You</span>
+        </div>
+        <div class="ds-person">
+          <span class="ds-presence" data-state="joining" role="img" aria-label="docs, joining"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span>
+        </div>
+        <div class="ds-person">
+          <span class="ds-presence" data-state="waiting" role="img" aria-label="docs, waiting"
+            ><span class="ds-presence-dot"></span></span
+          ><span class="ds-person-name" aria-hidden="true">docs</span>
+        </div>
+      </div>
+
+      <h2 class="demo-h2">Icons</h2>
+      <p class="ds-status">material symbols, outlined, filled; push to talk is only a stand-in</p>
+      <div class="demo-icons" data-icons></div>
+
       <h2 class="demo-h2">Sliding switch</h2>
       <label class="ds-setting-row">
         <span class="ds-setting-label">

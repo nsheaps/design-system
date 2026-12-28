@@ -5,6 +5,7 @@
 import tokensCss from '../src/tokens.css' with { type: 'text' };
 import {
   applyTheme,
+  bindBubbles,
   bindMenu,
   bindMessages,
   bindTaskPreviews,
@@ -19,6 +20,10 @@ import {
   showToast,
   showUpdateToast,
   type SliderOptions,
+  createIcon,
+  type IconName,
+  icons,
+  setVoiceLevel,
   type Theme,
   type ToastType,
 } from '../src/js/index';
@@ -84,6 +89,23 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
 
   panel.querySelectorAll<HTMLElement>('.ds-switch').forEach((s) => bindSwitch(s));
   panel.querySelectorAll<HTMLElement>('.ds-tabs').forEach((t) => bindTabs(t));
+  panel.querySelectorAll<HTMLElement>('[data-icon]').forEach((slot) => {
+    slot.replaceWith(createIcon(slot.dataset.icon as IconName));
+  });
+  panel.querySelectorAll<HTMLElement>('[data-demo-level]').forEach((c) => {
+    setVoiceLevel(c, Number(c.dataset.demoLevel));
+  });
+  bindBubbles(panel);
+  panel.querySelectorAll<HTMLElement>('[data-icons]').forEach((box) => {
+    for (const name of Object.keys(icons) as IconName[]) {
+      const row = document.createElement('div');
+      row.className = 'demo-token';
+      const code = document.createElement('code');
+      code.textContent = name;
+      row.append(createIcon(name), code);
+      box.append(row);
+    }
+  });
   panel.querySelectorAll<HTMLElement>('[data-menu-trigger]').forEach((trigger) => {
     const menu = panel.querySelector<HTMLElement>(`#${trigger.getAttribute('aria-controls')}`);
     if (menu)
