@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  fitCircles,
+  sizePill,
   bindBubbles,
   bindMenu,
   bindSwitch,
@@ -397,8 +399,6 @@ describe('call bar', () => {
 
   it('colours the state word by data-state', () => {
     for (const [state, token] of [
-      ['talking', 'state-talking'],
-      ['working', 'state-working'],
       ['restarting', 'state-waiting'],
       ['needs-you', 'danger'],
     ]) {
@@ -413,21 +413,62 @@ describe('call bar', () => {
     expect(css).not.toMatch(/border-top-color: var\(--ds-color-(round-call|ring-talking)\)/);
   });
 
-  it('lets the pill and the space around the bar grow with large text, and leaves room for the iPhone edge', () => {
-    expect(css).toMatch(
-      /min-height: max\(var\(--ds-pill-height\), calc\(var\(--ds-presence-size\) \+ var\(--ds-pill-lines\)\)\)/,
-    );
+  it('leaves room for the iPhone edge and for further rows', () => {
     expect(css).toMatch(/env\(safe-area-inset-bottom\) \+ 14px/);
+    expect(css).toMatch(/padding: calc\(26px \+ var\(--ds-pill-rise\)\)/);
   });
 
-  it('shows the dot only for someone who can be heard', () => {
+  it('makes the circles smaller first, then puts them in rows, and only then leaves some out', () => {
+    const look = (count: number, room: number, isPhone = true) => {
+      const { size, rows, places } = fitCircles(count, room, isPhone);
+      return `${size} px, ${rows} × ${places}`;
+    };
+    expect([2, 3, 6, 9, 31].map((count) => look(count, 115))).toEqual([
+      '48 px, 1 × 2',
+      '34 px, 1 × 3',
+      '32 px, 2 × 6',
+      '32 px, 3 × 9',
+      '24 px, 4 × 16',
+    ]);
+    expect([9, 16, 31].map((count) => look(count, 900, false))).toEqual([
+      '56 px, 1 × 9',
+      '50 px, 1 × 16',
+      '32 px, 2 × 31',
+    ]);
+    for (const room of [40, 115, 180, 230, 500, 900])
+      for (let count = 2; count < 60; count++) {
+        const { size, gap, across, rows, places } = fitCircles(count, room, true);
+        const at = [room, count];
+        expect([at, across * size + (across - 1) * gap <= room]).toEqual([at, true]);
+        expect([at, across * rows >= places, rows <= 4, size >= 24]).toEqual([
+          at,
+          true,
+          true,
+          true,
+        ]);
+      }
+  });
+
+  it('makes the pill as wide as its circles, and higher only with several rows', () => {
+    document.body.innerHTML =
+      '<div class="ds-callbar-stand"><div class="ds-callbar"><div class="ds-pill"></div></div></div>';
+    const pill = document.querySelector<HTMLElement>('.ds-pill')!;
+    sizePill(pill, { size: 56, gap: 18, across: 3, rows: 1, places: 3 });
+    expect(pill.style.width).toBe('206px');
+    expect(pill.className).toBe('ds-pill');
+    sizePill(pill, { size: 32, gap: 5, across: 5, rows: 2, places: 9 });
+    expect(pill.className).toBe('ds-pill ds-pill--rows ds-pill--tight');
+    const stand = pill.closest<HTMLElement>('.ds-callbar-stand')!;
+    expect(stand.style.getPropertyValue('--ds-pill-rise')).not.toBe('0px');
+    sizePill(pill);
+    expect([pill.className, pill.style.width]).toEqual(['ds-pill', '']);
+  });
+
+  it('turns nine tenths of the ring for somebody at work, and stands still with reduced motion', () => {
     expect(css).toMatch(
-      /\.ds-presence:not\(\[data-state='in'\], \[data-state='talking'\]\) \.ds-presence-dot \{\s*display: none/,
+      /\[data-working\]::after \{[^}]*conic-gradient\(transparent 36deg[^}]*ds-turn/,
     );
-  });
-
-  it('makes "+4" as a button at least 44px high and 38px wide', () => {
-    expect(css).toMatch(/button\.ds-pill-more \{[^}]*min-width: 38px;[^}]*min-height: 44px/);
+    expect(css).toMatch(/\[data-working\]::after \{\s*animation: none/);
   });
 
   it('gives the big button a green strong enough for its label in the call look', () => {

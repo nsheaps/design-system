@@ -177,13 +177,12 @@
   --ds-callbar-height: 56px;
   --ds-callbar-pad: 8px; /* at the ends */
   --ds-callbar-gap: 12px;
-  --ds-pill-height: 92px; /* at least; grows with large text */
-  --ds-pill-lines: 2.25rem; /* name + state word under a circle, 36px at 16px text */
-  --ds-pill-min-width: 224px; /* room for three circles; none on a phone */
-  --ds-pill-rise: 0px; /* worked out in .ds-callbar-stand from --ds-pill-lines */
-  --ds-pill-pad: 16px;
-  --ds-pill-gap: 12px;
-  --ds-presence-size: 56px; /* circle of one person */
+  --ds-pill-height: 74px; /* at least; more rows make it higher */
+  --ds-pill-rise: 0px; /* what several rows stand out above and below, set by sizePill() */
+  --ds-pill-pad: 14px;
+  --ds-pill-gap: 18px;
+  --ds-presence-size: 56px; /* circle of one person; sizePill() makes it smaller */
+  --ds-turning-since: 0s; /* negative: the ring of somebody at work goes on where it was */
   --ds-ring-width: 2px; /* turning arc; 4px on a person's circle */
   --ds-voice-level: 0; /* 0…1, set by setVoiceLevel(): the dot grows with the voice */
   --ds-round-size: 44px;
@@ -221,6 +220,14 @@
   --ds-color-tab-hover-bg: var(--ds-color-bg-hover);
   --ds-color-tab-selected-bg: var(--ds-color-bg-active);
   --ds-color-pill-border: var(--ds-color-border-strong);
+  /* People in the call: each keeps their colour, in the circle and in the chat (data-person="1" to "6") */
+  --ds-person-color: currentColor;
+  --ds-color-person-1: light-dark(#858ae9, #777bc4);
+  --ds-color-person-2: light-dark(#6d177e, #e1aaed);
+  --ds-color-person-3: light-dark(#c96598, #af4d80);
+  --ds-color-person-4: light-dark(#383838, #a1a1a1);
+  --ds-color-person-5: light-dark(#8133d6, #9032f2);
+  --ds-color-person-6: light-dark(#0c665a, #87fae4);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -741,6 +748,132 @@
     const v = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;
     presence.style.setProperty("--ds-voice-level", String(v));
   }
+  // src/js/call-circles.ts
+  var [ROW_SMALLEST, SMALLEST, ROWS] = [32, 24, 4];
+  function fitCircles(count, room, isPhone) {
+    const [biggest, wide] = isPhone ? [48, 8] : [56, 18];
+    const inOneRow = (gap) => Math.min(biggest, Math.floor((room - (count - 1) * gap) / count));
+    let gap = wide;
+    let size = inOneRow(gap);
+    if (size < biggest)
+      size = inOneRow(gap = 6);
+    if (size >= ROW_SMALLEST)
+      return { size, gap, across: count, rows: 1, places: count };
+    gap = 5;
+    const fit = (one) => Math.max(1, Math.floor((room + gap) / (one + gap)));
+    size = SMALLEST;
+    for (let rows = 2;rows <= ROWS; rows++) {
+      let one = ROW_SMALLEST;
+      while (one > SMALLEST && fit(one) * rows < count)
+        one--;
+      if (fit(one) * rows < count)
+        continue;
+      size = one;
+      break;
+    }
+    const most = fit(size);
+    const places = Math.min(count, most * ROWS);
+    const rows = Math.ceil(places / most);
+    return { size, gap, across: Math.ceil(places / rows), rows, places };
+  }
+  function roomForCircles(list) {
+    const bar = list.parentElement;
+    const stand = bar.parentElement;
+    const of = (element, what) => parseFloat(getComputedStyle(element)[what]) || 0;
+    const others = [...bar.children].filter((one) => one !== list && one.offsetWidth > 0);
+    const taken = others.reduce((sum, one) => sum + one.offsetWidth, 0);
+    const gaps = others.length * of(bar, "columnGap");
+    const ends = 2 * (of(stand, "paddingLeft") + of(bar, "paddingLeft") + of(list, "paddingLeft"));
+    return stand.clientWidth - taken - gaps - ends - 4;
+  }
+  function sizePill(list, to) {
+    const stand = list.closest(".ds-callbar-stand");
+    list.classList.toggle("ds-pill--rows", !!to && to.rows > 1);
+    list.classList.toggle("ds-pill--tight", !!to && to.size < 40);
+    const set = (element, name, value) => value === undefined ? element.style.removeProperty(name) : element.style.setProperty(name, `${value}px`);
+    set(list, "--ds-presence-size", to?.size);
+    set(list, "--ds-pill-gap", to?.gap);
+    if (!to) {
+      set(list, "width");
+      return void set(stand, "--ds-pill-rise");
+    }
+    const { size, gap, across, rows } = to;
+    const pad = parseFloat(getComputedStyle(list).paddingLeft) || 0;
+    set(list, "width", across * size + (across - 1) * gap + 2 * pad + 2);
+    const height = rows * size + (rows - 1) * gap + 2 * ROWS_PAD + 2;
+    const usual = parseFloat(getComputedStyle(list).minHeight) || 0;
+    set(stand, "--ds-pill-rise", rows > 1 ? Math.max(0, (height - usual) / 2) : 0);
+  }
+  var ROWS_PAD = 9;
+  function putInOrder(list, wanted) {
+    for (const one of [...list.children])
+      if (!wanted.includes(one))
+        one.remove();
+    for (const [n, one] of wanted.entries())
+      if (list.children[n] !== one)
+        list.insertBefore(one, list.children[n] ?? null);
+  }
+  var MOVE = { duration: 320, easing: "cubic-bezier(0.3, 0, 0.2, 1)", id: "seat" };
+  var GONE = { opacity: 0, transform: "scale(0.2)" };
+  var circleOf = (seat) => seat.firstElementChild;
+  function shrinkAway(list, seat, from) {
+    const stand = list.closest(".ds-callbar-stand");
+    const ghost = document.createElement("div");
+    ghost.className = seat.className;
+    for (const name of ["data-person", "data-mark"])
+      if (seat.hasAttribute(name))
+        ghost.setAttribute(name, seat.getAttribute(name));
+    ghost.setAttribute("data-going", "");
+    ghost.style.cssText = seat.style.cssText;
+    ghost.style.setProperty("--ds-presence-size", `${from.width}px`);
+    ghost.inert = true;
+    ghost.ariaHidden = "true";
+    const circle = circleOf(seat).cloneNode(true);
+    circle.removeAttribute("id");
+    ghost.append(circle);
+    stand.append(ghost);
+    const at = ghost.getBoundingClientRect();
+    ghost.style.translate = `${from.x - at.x}px ${from.y - at.y}px`;
+    const remove = () => ghost.remove();
+    circle.animate([{ opacity: 1, transform: "none" }, GONE], MOVE).finished.then(remove, remove);
+  }
+  function arrangeCircles(list, wanted, to) {
+    const seats = [...list.children];
+    const isSame = seats.length === wanted.length && wanted.every((one) => seats.includes(one));
+    const isSeen = !document.hidden && list.checkVisibility();
+    const moves = isSeen && !isSame && !matchMedia("(prefers-reduced-motion)").matches;
+    if (!moves) {
+      putInOrder(list, wanted);
+      return sizePill(list, to);
+    }
+    const before = new Map(seats.map((one) => [one, circleOf(one).getBoundingClientRect()]));
+    const [width, hadRows] = [list.offsetWidth, list.classList.contains("ds-pill--rows")];
+    for (const one of [list, ...seats.map(circleOf)])
+      for (const old of one.getAnimations())
+        if (old.id === MOVE.id)
+          old.cancel();
+    putInOrder(list, wanted);
+    sizePill(list, to);
+    for (const one of wanted) {
+      const [from, at] = [before.get(one), circleOf(one).getBoundingClientRect()];
+      if (!from)
+        circleOf(one).animate([GONE, { opacity: 1, transform: "none" }], MOVE);
+      else if (Math.abs(from.x - at.x) + Math.abs(from.y - at.y) + Math.abs(from.width - at.width) > 1)
+        circleOf(one).animate([
+          {
+            transformOrigin: "0 0",
+            transform: `translate(${from.x - at.x}px, ${from.y - at.y}px) scale(${from.width / at.width})`
+          },
+          { transformOrigin: "0 0", transform: "none" }
+        ], MOVE);
+    }
+    for (const [one, from] of before)
+      if (!wanted.includes(one))
+        shrinkAway(list, one, from);
+    const clipPath = "inset(-20rem 0)";
+    const [from, at] = [width, list.offsetWidth].map((one) => ({ clipPath, width: `${one}px` }));
+    list.animate(!hadRows && to.rows === 1 ? [from, at] : [{ clipPath }, { clipPath }], MOVE);
+  }
   // demo/demo.ts
   var names = Array.from(new Set(Array.from(tokens_default.matchAll(/(--ds-[\w-]+)\s*:/g), (m) => m[1])));
   function group(name) {
@@ -817,6 +950,7 @@
       setVoiceLevel(c, Number(c.dataset.demoLevel));
     });
     bindBubbles(panel);
+    panel.querySelectorAll("[data-demo-crowd]").forEach((c) => bindCrowd(panel, c));
     panel.querySelectorAll("[data-icons]").forEach((box) => {
       for (const name of Object.keys(icons)) {
         const row = document.createElement("div");
@@ -836,6 +970,52 @@
     });
     panel.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => showToast(`This is a ${b.dataset.toast} toast`, { type: b.dataset.toast })));
     panel.querySelectorAll("[data-update-toast]").forEach((b) => b.addEventListener("click", () => showUpdateToast("1.2.3")));
+  }
+  function bindCrowd(panel, crowd) {
+    const pill = crowd.querySelector(".ds-pill");
+    const person = (n) => {
+      const seat = document.createElement("div");
+      seat.className = n ? "ds-person" : "ds-person ds-person--me";
+      seat.dataset.person = String(n % 6 + 1);
+      if (n >= 6)
+        seat.dataset.mark = n >= 12 ? "half" : "hole";
+      const circle = document.createElement("button");
+      circle.type = "button";
+      circle.className = "ds-presence";
+      circle.dataset.state = "in";
+      const name = document.createElement("span");
+      name.className = "ds-bubble";
+      name.ariaHidden = "true";
+      name.textContent = circle.ariaLabel = n ? `Person ${n}` : "You";
+      const dot = document.createElement("span");
+      dot.className = "ds-presence-dot";
+      circle.append(dot);
+      seat.append(circle, name);
+      return seat;
+    };
+    const [me, ...others] = [person(0), person(1), person(2)];
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ds-pill-more";
+    const draw = () => {
+      const count = others.length + 1;
+      const to = fitCircles(count, roomForCircles(pill), matchMedia("(max-width: 40rem)").matches);
+      const left = count - to.places;
+      const seen = others.slice(0, left ? to.places - 2 : undefined);
+      more.textContent = `+${left + 1}`;
+      more.ariaLabel = `${left + 1} more people`;
+      arrangeCircles(pill, [...seen, ...left ? [more] : [], me], to);
+    };
+    panel.querySelector("[data-demo-come]").addEventListener("click", () => {
+      others.push(person(others.length + 1));
+      draw();
+    });
+    panel.querySelector("[data-demo-go]").addEventListener("click", () => {
+      others.pop();
+      draw();
+    });
+    addEventListener("resize", draw);
+    draw();
   }
   function main() {
     initToasts();
