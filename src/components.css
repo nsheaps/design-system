@@ -839,6 +839,7 @@
  * the next line. */
 .ds-msg :not(pre) > code {
   padding: 2px 0.25em;
+  font-size: 0.9em; /* larger, the boxes of two lines would touch */
   color: var(--ds-color-code);
   border: 1px solid var(--ds-color-code-border);
   border-radius: var(--ds-radius-sm);
