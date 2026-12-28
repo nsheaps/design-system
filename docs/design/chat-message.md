@@ -55,6 +55,15 @@ Each is drawn at 360 px with short and long messages, a run of three from the sa
 
 **Recommendation at the time: 1,** together with B. The name and "said/typed" line appears once per run, and the box carries the icon and the time.
 
+## Code within a line
+
+The user on 28 December 2026, 12:16 (relayed): "inline code to have a different color than the normal text for default printing green red something that makes it stick out" and "The gray is also basically the same as the messages, and that's fine, but give it an outline that is a darker gray."
+
+- **Text:** berry, `--ds-color-code`. Green already means "speaking", and a plain red looks like an error.
+- **Outline:** grey, `--ds-color-code-border`, at 3:1 or more on a message. In dark it is lighter than the message, as a darker grey couldn't be seen.
+- **In a link** the code keeps the link's colour. Code blocks aren't changed.
+- The contrast is calculated, not yet measured in a browser.
+
 ## The parts and their states
 
 | State                                 | How it shows (besides colour)                                                                                                                    | Markup                                              |
