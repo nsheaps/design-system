@@ -395,6 +395,41 @@ describe('call bar', () => {
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.ds-round,/);
   });
 
+  it('colours the state word by data-state', () => {
+    for (const [state, token] of [
+      ['talking', 'state-talking'],
+      ['working', 'state-working'],
+      ['restarting', 'state-waiting'],
+      ['needs-you', 'danger'],
+    ]) {
+      expect(css).toMatch(
+        new RegExp(`\\[data-state='${state}'\\][^{]*\\{\\s*color: var\\(--ds-color-${token}\\)`),
+      );
+    }
+  });
+
+  it('turns joining amber, on the circle and the big button', () => {
+    expect(css).toMatch(/border-top-color: var\(--ds-color-ring-waiting\)/);
+    expect(css).not.toMatch(/border-top-color: var\(--ds-color-(round-call|ring-talking)\)/);
+  });
+
+  it('lets the pill and the space around the bar grow with large text, and leaves room for the iPhone edge', () => {
+    expect(css).toMatch(
+      /min-height: max\(var\(--ds-pill-height\), calc\(var\(--ds-presence-size\) \+ var\(--ds-pill-lines\)\)\)/,
+    );
+    expect(css).toMatch(/env\(safe-area-inset-bottom\) \+ 14px/);
+  });
+
+  it('shows the dot only for someone who can be heard', () => {
+    expect(css).toMatch(
+      /\.ds-presence:not\(\[data-state='in'\], \[data-state='talking'\]\) \.ds-presence-dot \{\s*display: none/,
+    );
+  });
+
+  it('makes "+4" as a button at least 44px high and 38px wide', () => {
+    expect(css).toMatch(/button\.ds-pill-more \{[^}]*min-width: 38px;[^}]*min-height: 44px/);
+  });
+
   it('gives the big button a green strong enough for its label in the call look', () => {
     expect(look).toMatch(/--ds-color-round-call: light-dark\(#15803d, #4ade80\)/);
   });

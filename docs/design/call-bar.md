@@ -45,11 +45,13 @@ The designer asked to take an existing value where it fits, and to say what chan
   button and on a circle that is a button. On the button to hold the ring sits on the bar,
   not on the green (blue on green would be 1.05:1).
 - **Switched off** (`disabled` or `aria-disabled="true"`): half see-through, no hover.
-- **Joining on the big button** (`aria-busy="true"`): the green line becomes the track
-  colour and a green arc turns on it, like the joining ring of a person
-  (`data-state="joining"`). With reduced motion it keeps turning, three times slower,
-  because it carries a meaning.
-- **Waiting:** a dotted ring in the waiting colour, with a still dot.
+- **Joining on the big button** (`aria-busy="true"`): the line becomes the track colour
+  and an amber arc (`--ds-color-ring-waiting`) turns on it, like the joining ring of a
+  person (`data-state="joining"`). Amber, not green, at the designer's word: green means
+  "in the call". With reduced motion it keeps turning, three times slower, because it
+  carries a meaning.
+- **Waiting:** a dotted ring in the waiting colour, no dot. The dot is only there for
+  someone who can be heard (`in`, `talking`), as on today's page.
 - **Held** (`aria-pressed="true"` on the button to hold): inverted, as today. "REC" waits
   until the user says what it means.
 - **Windows high contrast** (`forced-colors: active`): every round button, the pill and
@@ -58,23 +60,44 @@ The designer asked to take an existing value where it fits, and to say what chan
 - **Touch screens** are found with `(hover: none)`. A page can force the touch look with
   `data-ds-pointer="touch"` on any parent; the demo uses it for pictures.
 
-## Open points
+## Added after the first draft (2026-12-27)
 
-1. The speech bubble can't be hovered: it lives inside its button, so a click on it would
-   press the button ("Hang up"). It has `pointer-events: none` and repeats the button's
-   name, which screen readers already hear. Moving it out of the button would need script
-   to place it.
-2. Near the edge of a narrow window the bubble of the first or last button may be cut
-   off. Not seen yet: no browser look so far.
-3. The push-to-talk icon is a stand-in; three Material candidates are in `icons`.
-4. Door: `logout` as drawn, `doorOpen` as an alternative.
-5. "+4" is plain text. If it opens a list (step-1.md: Debug, or the list of devices), it
-   becomes a button; it then needs the focus ring and a name such as "4 more people".
+From the designer and from the engineer building step 1 (eng call page):
+
+- **State word under an agent's name** (the user asked for it there):
+  `.ds-person-state[data-state]`, 10.5px italic, one line. idle (quiet), talking (green),
+  working (the look's blue), compacting and restarting (amber), needs-you (red;
+  `needs-user` works too). People have none. Meanwhile the circle is `joining`.
+- **Name and state word spill 8px past the circle on each side**, so "compacting" fits in
+  full beside a 43px circle on a phone.
+- **Pill height:** at least 92px (82 on a phone), or circle + `--ds-pill-lines`
+  (2.25rem, 2.125rem on a phone) when text is large. The space around the bar grows by
+  half of what the lines grew (`--ds-pill-rise`).
+- **Pill width** at least 224px on wide screens (`--ds-pill-min-width`), room for three
+  circles, so nothing moves when the first person joins.
+- **iPhone:** below the bar the larger of the drawn space and the safe area + 14px.
+- **"+4" can be a `<button class="ds-pill-more">`:** 44px high, at least 38px wide, focus
+  ring, no line. Give it a name such as "4 more people".
+- `:has(> :nth-child(3))` and `:has(.ds-round--hold)` count hidden elements: take hidden
+  ones out of the page instead.
+
+## Answered by the designer
+
+1. The bubble may stay unhoverable: it only repeats the button's name, and a press on it
+   must never hang up.
+2. Bubble at the window's edges: Hang up sits at the left end, the bar is in the middle on
+   a computer, and touch screens show no bubble.
+3. Push to talk keeps the stand-in (nearest to the user's sketch); the three candidates
+   don't fit.
+4. Door: `logout`. `doorOpen` stays in the set.
+5. The bubble and `.ds-msg-tip` stay two parts.
+6. The colours taken from the call look are fine.
 
 ## Tested and not tested
 
 Tested in jsdom: Escape hides a bubble and the next focus or pointer move brings it back;
 a bubble meant to stay shown stays; the voice level is kept between 0 and 1; the touch
-rules, the reduced-motion arc, the high-contrast lines and the big button's green exist in
-the CSS. Not looked at in a real browser yet, so no pictures and nothing measured on a
+rules, the reduced-motion arc, the high-contrast lines, the big button's green, the state
+word colours, amber joining, the pill's growth, the safe area and the "+4" button's size
+exist in the CSS. Not looked at in a real browser yet, so no pictures and nothing measured on a
 device.
