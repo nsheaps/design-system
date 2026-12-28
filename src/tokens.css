@@ -169,6 +169,7 @@
   --ds-control-padding-x: var(--ds-space-4);
   --ds-control-weight: var(--ds-weight-medium);
   --ds-talk-height: 64px; /* Hold to talk */
+  --ds-icon-size: 24px; /* .ds-icon, the call page's icons */
   --ds-icon-btn-size: 28px; /* close, menu trigger */
   --ds-opacity-disabled: 0.45;
   --ds-radius-panel: var(--ds-radius-xl); /* framed box, e.g. the chat */

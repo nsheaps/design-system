@@ -11,3 +11,4 @@ export {
 } from './toast';
 export { bindSettingsDialog, type SettingsDialogHandle } from './dialog';
 export { applyTheme, type Theme } from './theme';
+export { createIcon, iconMarkup, icons, type IconName, type IconShape } from './icons';

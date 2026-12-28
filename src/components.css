@@ -136,6 +136,15 @@
   background: var(--ds-color-bg);
 }
 
+/* ---------- Icon (new, not from Cept). Shapes: js/icons.ts (Material Symbols) ----------
+ * Size: --ds-icon-size (24px), settable on the icon or a parent. */
+.ds-icon {
+  flex: none;
+  width: var(--ds-icon-size);
+  height: var(--ds-icon-size);
+  fill: currentColor;
+}
+
 /* ---------- Call controls (new, not from Cept) ----------
  * Sizes and colours come from the --ds-control-*, --ds-talk-* and --ds-color-call/hangup
  * tokens; src/looks/call.css sets the old call page's values.
