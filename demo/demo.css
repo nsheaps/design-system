@@ -112,3 +112,21 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: var(--ds-space-2);
 }
+
+/* Call bar samples: wider than a column, so they scroll sideways; room above for bubbles */
+.demo-callbar {
+  overflow-x: auto;
+  padding-top: var(--ds-space-4);
+}
+.demo-callbar:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+}
+.demo-callbar .ds-callbar {
+  width: max-content;
+}
+.demo-rounds {
+  padding-top: 40px;
+}
+.demo-people {
+  gap: var(--ds-space-4);
+}

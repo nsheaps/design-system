@@ -5,6 +5,7 @@
 import tokensCss from '../src/tokens.css' with { type: 'text' };
 import {
   applyTheme,
+  bindBubbles,
   bindMenu,
   bindSettingsDialog,
   bindSwitch,
@@ -15,6 +16,7 @@ import {
   initToasts,
   showToast,
   showUpdateToast,
+  setVoiceLevel,
   type Theme,
   type ToastType,
 } from '../src/js/index';
@@ -80,6 +82,13 @@ function fillPanel(panel: HTMLElement, template: HTMLTemplateElement): void {
 
   panel.querySelectorAll<HTMLElement>('.ds-switch').forEach((s) => bindSwitch(s));
   panel.querySelectorAll<HTMLElement>('.ds-tabs').forEach((t) => bindTabs(t));
+  panel.querySelectorAll<HTMLElement>('[data-icon]').forEach((slot) => {
+    slot.replaceWith(createIcon(slot.dataset.icon as IconName));
+  });
+  panel.querySelectorAll<HTMLElement>('[data-demo-level]').forEach((c) => {
+    setVoiceLevel(c, Number(c.dataset.demoLevel));
+  });
+  bindBubbles(panel);
   panel.querySelectorAll<HTMLElement>('[data-icons]').forEach((box) => {
     for (const name of Object.keys(icons) as IconName[]) {
       const row = document.createElement('div');

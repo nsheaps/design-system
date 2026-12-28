@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  bindBubbles,
   bindMenu,
   bindSwitch,
   bindTabs,
@@ -9,6 +10,7 @@ import {
   iconMarkup,
   icons,
   type IconName,
+  setVoiceLevel,
   showToast,
 } from '../src/js/index';
 
@@ -308,5 +310,92 @@ describe('icons', () => {
   it('fills icons with the text colour', () => {
     const css = readFileSync('src/components.css', 'utf8');
     expect(css).toMatch(/\.ds-icon\s*\{[^}]*fill:\s*currentColor/);
+  });
+});
+
+describe('call bar', () => {
+  const css = readFileSync('src/components.css', 'utf8');
+  const look = readFileSync('src/looks/call.css', 'utf8');
+  const escape = () =>
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <div class="ds-callbar">
+        <button class="ds-round" id="a" aria-label="Mute"><span class="ds-bubble">Mute</span></button>
+        <button class="ds-round" id="b" aria-label="Menu" data-ds-bubble="shown"><span class="ds-bubble">Menu</span></button>
+        <button class="ds-round" id="c" aria-label="Plain"></button>
+      </div>`;
+  });
+
+  it('hides the bubble of the focused button on Escape, until the focus moves on', () => {
+    const bar = document.querySelector<HTMLElement>('.ds-callbar')!;
+    const handle = bindBubbles(bar);
+    const a = document.getElementById('a')!;
+    a.focus();
+    escape();
+    expect(a.dataset.dsBubble).toBe('hidden');
+    document.getElementById('c')!.focus();
+    expect(a.dataset.dsBubble).toBeUndefined();
+    handle.destroy();
+  });
+
+  it('hides the bubble under the pointer on Escape, until the pointer leaves', () => {
+    const bar = document.querySelector<HTMLElement>('.ds-callbar')!;
+    bindBubbles(bar);
+    const a = document.getElementById('a')!;
+    a.querySelector('.ds-bubble')!.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    escape();
+    expect(a.dataset.dsBubble).toBe('hidden');
+    bar.dispatchEvent(new Event('pointerleave'));
+    expect(a.dataset.dsBubble).toBeUndefined();
+  });
+
+  it('leaves a bubble that is meant to stay shown, and stops after destroy', () => {
+    const bar = document.querySelector<HTMLElement>('.ds-callbar')!;
+    const b = document.getElementById('b')!;
+    const a = document.getElementById('a')!;
+    const handle = bindBubbles(bar);
+    b.focus();
+    escape();
+    expect(b.dataset.dsBubble).toBe('shown');
+    handle.destroy();
+    a.focus();
+    escape();
+    expect(a.dataset.dsBubble).toBeUndefined();
+  });
+
+  it('keeps the voice level between 0 and 1', () => {
+    const el = document.createElement('span');
+    setVoiceLevel(el, 0.4);
+    expect(el.style.getPropertyValue('--ds-voice-level')).toBe('0.4');
+    setVoiceLevel(el, 3);
+    expect(el.style.getPropertyValue('--ds-voice-level')).toBe('1');
+    setVoiceLevel(el, Number.NaN);
+    expect(el.style.getPropertyValue('--ds-voice-level')).toBe('0');
+  });
+
+  it('gives touch screens the grey circle by media query and by data-ds-pointer', () => {
+    expect(css).toMatch(
+      /@media \(hover: none\) \{\s*\.ds-round \{\s*background: var\(--ds-color-round-hover\)/,
+    );
+    expect(css).toMatch(
+      /\[data-ds-pointer='touch'\] \.ds-round \{\s*background: var\(--ds-color-round-hover\)/,
+    );
+  });
+
+  it('keeps the joining arc turning with reduced motion, more slowly', () => {
+    const reduced = css.slice(
+      css.indexOf('@media (prefers-reduced-motion: reduce) {\n  .ds-round--big'),
+    );
+    expect(reduced).toMatch(/animation-duration: 3s/);
+  });
+
+  it('draws lines in Windows high contrast', () => {
+    expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.ds-round,/);
+  });
+
+  it('gives the big button a green strong enough for its label in the call look', () => {
+    expect(look).toMatch(/--ds-color-round-call: light-dark\(#15803d, #4ade80\)/);
   });
 });
